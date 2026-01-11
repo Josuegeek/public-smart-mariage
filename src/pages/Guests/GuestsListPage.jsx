@@ -1,0 +1,675 @@
+import { useState, useEffect } from 'react'
+import { Link, useParams, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
+import DashboardLayout from '../../components/layout/DashboardLayout'
+import Card from '../../components/common/Card'
+import Button from '../../components/common/Button'
+import Loading from '../../components/common/Loading'
+import { guestsService } from '../../services/guestsService'
+import { eventsService } from '../../services/eventsService'
+import { invitationsService } from '../../services/invitationsService'
+import { menusService } from '../../services/menusService'
+import { supabase } from '../../lib/supabase'
+import { openWhatsApp, generateInvitationMessage } from '../../utils/whatsapp'
+import { format } from 'date-fns'
+import { fr } from 'date-fns/locale/fr'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  FaUsers,
+  FaPlus,
+  FaEdit,
+  FaTrash,
+  FaWhatsapp,
+  FaQrcode,
+  FaTable,
+  FaPhone,
+  FaCheckCircle,
+  FaTimesCircle,
+  FaUtensils,
+  FaEye,
+  FaTimes,
+  FaEllipsisV,
+} from 'react-icons/fa'
+import { QRCodeSVG } from 'qrcode.react'
+
+function GuestsListPage() {
+  const { eventId } = useParams()
+  const navigate = useNavigate()
+  const { userRole } = useAuth()
+  const [guests, setGuests] = useState([])
+  const [event, setEvent] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [selectedGuest, setSelectedGuest] = useState(null)
+  const [showQRCode, setShowQRCode] = useState(false)
+  const [showGuestDetails, setShowGuestDetails] = useState(false)
+  const [guestDetails, setGuestDetails] = useState(null)
+  const [loadingDetails, setLoadingDetails] = useState(false)
+  const [openActionMenu, setOpenActionMenu] = useState(null)
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!eventId) {
+        setError('ID d\'événement manquant')
+        setLoading(false)
+        return
+      }
+
+      try {
+        const [guestsData, eventData] = await Promise.all([
+          guestsService.getGuestsByEvent(eventId),
+          eventsService.getEventById(eventId),
+        ])
+        setGuests(guestsData || [])
+        setEvent(eventData)
+      } catch (err) {
+        console.error('Error fetching data:', err)
+        setError(`Erreur lors du chargement des données: ${err.message || err}`)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [eventId])
+
+  const handleDelete = async (guestId) => {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cet invité ?')) {
+      return
+    }
+
+    try {
+      await guestsService.deleteGuest(guestId)
+      setGuests(guests.filter(g => g.id !== guestId))
+    } catch (err) {
+      console.error('Error deleting guest:', err)
+      alert('Erreur lors de la suppression')
+    }
+  }
+
+  const handleSendWhatsApp = (guest) => {
+    if (!guest.phone) {
+      alert('Aucun numéro de téléphone enregistré pour cet invité')
+      return
+    }
+
+    const invitation = guest.invitation?.[0]
+    if (!invitation) {
+      alert('Aucune invitation générée pour cet invité')
+      return
+    }
+
+    const invitationUrl = `${window.location.origin}/invitation/${invitation.token}`
+    const message = generateInvitationMessage(
+      guest.full_name,
+      invitationUrl,
+      event?.title
+    )
+    openWhatsApp(guest.phone, message)
+  }
+
+  const handleShowQRCode = async (guest) => {
+    // Si pas d'invitation, en créer une
+    if (!guest.invitation || guest.invitation.length === 0) {
+      try {
+        const token = invitationsService.generateToken()
+        const invitation = await invitationsService.createInvitation(guest.id, token)
+        setGuests(guests.map(g => 
+          g.id === guest.id 
+            ? { ...g, invitation: [invitation] }
+            : g
+        ))
+        setSelectedGuest({ ...guest, invitation: [invitation] })
+      } catch (err) {
+        console.error('Error creating invitation:', err)
+        alert('Erreur lors de la création de l\'invitation')
+        return
+      }
+    } else {
+      setSelectedGuest(guest)
+    }
+    setShowQRCode(true)
+  }
+
+  const generateQRCodeUrl = (token) => {
+    return `${window.location.origin}/invitation/${token}`
+  }
+
+  const handleViewGuestDetails = async (guest) => {
+    setShowGuestDetails(true)
+    setLoadingDetails(true)
+    setGuestDetails(null)
+
+    try {
+      // Récupérer les détails complets de l'invité
+      const guestData = await guestsService.getGuestById(guest.id)
+
+      // Récupérer les choix de menus
+      const { data: menuChoices, error: choicesError } = await supabase
+        .from('menu_choices')
+        .select(`
+          *,
+          menu:menu_id (
+            id,
+            name,
+            category_id
+          )
+        `)
+        .eq('guest_id', guest.id)
+
+      if (choicesError) {
+        console.error('Error fetching menu choices:', choicesError)
+      }
+
+      // Récupérer les catégories pour afficher les menus groupés
+      let menusByCategory = {}
+      if (menuChoices && menuChoices.length > 0) {
+        const categoryIds = [...new Set(menuChoices.map(mc => mc.menu?.category_id).filter(Boolean))]
+        for (const categoryId of categoryIds) {
+          const { data: category } = await supabase
+            .from('menu_categories')
+            .select('*')
+            .eq('id', categoryId)
+            .single()
+
+          if (category) {
+            const menus = menuChoices
+              .filter(mc => mc.menu?.category_id === categoryId)
+              .map(mc => mc.menu)
+              .filter(Boolean)
+
+            menusByCategory[category.name] = menus
+          }
+        }
+      }
+
+      setGuestDetails({
+        ...guestData,
+        menuChoices: menuChoices || [],
+        menusByCategory,
+      })
+    } catch (err) {
+      console.error('Error fetching guest details:', err)
+      alert('Erreur lors du chargement des détails')
+    } finally {
+      setLoadingDetails(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <DashboardLayout>
+        <div className="flex justify-center items-center min-h-screen">
+          <Loading size="lg" />
+        </div>
+      </DashboardLayout>
+    )
+  }
+
+  if (error || !event) {
+    return (
+      <DashboardLayout>
+        <div className="container mx-auto px-4 py-8">
+          <Card>
+            <p className="text-red-600">{error || 'Événement non trouvé'}</p>
+            <Link to="/events" className="mt-4 inline-block">
+              <Button variant="primary">Retour aux événements</Button>
+            </Link>
+          </Card>
+        </div>
+      </DashboardLayout>
+    )
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="container mx-auto px-4 py-8">
+        <div className="mb-6">
+          <Link
+            to={`/events/${eventId}`}
+            className="text-primary-600 hover:text-primary-700 flex items-center gap-2 mb-4"
+          >
+            ← Retour à l'événement
+          </Link>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                Invités - {event.title}
+              </h1>
+              <p className="text-gray-600">
+                {guests.length} invité{guests.length > 1 ? 's' : ''}
+              </p>
+            </div>
+            <Link to={`/events/${eventId}/guests/new`}>
+              <Button variant="primary">
+                <FaPlus className="mr-2" />
+                Ajouter un invité
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Statistiques */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <Card>
+            <div className="text-center">
+              <p className="text-sm text-gray-600">Total</p>
+              <p className="text-2xl font-bold text-gray-900">{guests.length}</p>
+            </div>
+          </Card>
+          <Card>
+            <div className="text-center">
+              <p className="text-sm text-gray-600">Confirmés</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {guests.filter(g => g.confirmed).length}
+              </p>
+            </div>
+          </Card>
+          <Card>
+            <div className="text-center">
+              <p className="text-sm text-gray-600">Non confirmés</p>
+              <p className="text-2xl font-bold text-amber-600">
+                {guests.filter(g => !g.confirmed).length}
+              </p>
+            </div>
+          </Card>
+          <Card>
+            <div className="text-center">
+              <p className="text-sm text-gray-600">Entrés</p>
+              <p className="text-2xl font-bold text-green-600">
+                {guests.filter(g => g.has_entered).length}
+              </p>
+            </div>
+          </Card>
+        </div>
+
+        {/* QR Code Modal */}
+        {showQRCode && selectedGuest && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bg-white rounded-lg p-8 max-w-md w-full"
+            >
+              <div className="text-center">
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                  QR Code - {selectedGuest.full_name}
+                </h3>
+                <div className="flex justify-center mb-4">
+                  <QRCodeSVG
+                    value={generateQRCodeUrl(selectedGuest.invitation[0].token)}
+                    size={200}
+                    level="H"
+                  />
+                </div>
+                <p className="text-sm text-gray-600 mb-4">
+                  {generateQRCodeUrl(selectedGuest.invitation[0].token)}
+                </p>
+                <Button
+                  variant="primary"
+                  onClick={() => setShowQRCode(false)}
+                  className="w-full"
+                >
+                  Fermer
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {guests.length === 0 ? (
+          <Card>
+            <div className="text-center py-12">
+              <FaUsers className="text-6xl text-gray-300 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Aucun invité pour le moment
+              </h3>
+              <p className="text-gray-600 mb-6">
+                Ajoutez vos premiers invités pour commencer
+              </p>
+              <Link to={`/events/${eventId}/guests/new`}>
+                <Button variant="primary">
+                  <FaPlus className="mr-2" />
+                  Ajouter un invité
+                </Button>
+              </Link>
+            </div>
+          </Card>
+        ) : (
+          <div className="bg-white rounded-lg shadow overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Nom
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Téléphone
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Table
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Confirmation / Entrée
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {guests.map((guest) => (
+                    <tr 
+                      key={guest.id} 
+                      className="hover:bg-gray-50 cursor-pointer"
+                      onClick={() => handleViewGuestDetails(guest)}
+                    >
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900">
+                          {guest.full_name}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-600">
+                          {guest.phone || '-'}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-600">
+                          {guest.table?.name || '-'}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex flex-col gap-1">
+                          {guest.confirmed ? (
+                            <span className="flex items-center gap-1 text-blue-600 text-xs">
+                              <FaCheckCircle />
+                              <span>Confirmé</span>
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1 text-gray-400 text-xs">
+                              <FaTimesCircle />
+                              <span>Non confirmé</span>
+                            </span>
+                          )}
+                          {guest.has_entered ? (
+                            <span className="flex items-center gap-1 text-green-600 text-xs">
+                              <FaCheckCircle />
+                              <span>Entré</span>
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1 text-gray-400 text-xs">
+                              <FaTimesCircle />
+                              <span>Non entré</span>
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        {/* Actions pour grands écrans */}
+                        <div className="hidden md:flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => handleShowQRCode(guest)}
+                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            title="Voir QR Code"
+                          >
+                            <FaQrcode className="text-lg" />
+                          </button>
+                          {guest.phone && (
+                            <button
+                              onClick={() => handleSendWhatsApp(guest)}
+                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                              title="Envoyer via WhatsApp"
+                            >
+                              <FaWhatsapp className="text-lg" />
+                            </button>
+                          )}
+                          <Link
+                            to={`/events/${eventId}/guests/${guest.id}/edit`}
+                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            title="Modifier"
+                          >
+                            <FaEdit className="text-lg" />
+                          </Link>
+                          <button
+                            onClick={() => handleDelete(guest.id)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Supprimer"
+                          >
+                            <FaTrash className="text-lg" />
+                          </button>
+                        </div>
+
+                        {/* Menu 3 points pour petits écrans */}
+                        <div className="md:hidden relative" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => setOpenActionMenu(openActionMenu === guest.id ? null : guest.id)}
+                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                            title="Actions"
+                          >
+                            <FaEllipsisV className="text-lg" />
+                          </button>
+
+                          {openActionMenu === guest.id && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-40"
+                                onClick={() => setOpenActionMenu(null)}
+                              />
+                              <motion.div
+                                initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
+                              >
+                                <button
+                                  onClick={() => {
+                                    handleShowQRCode(guest)
+                                    setOpenActionMenu(null)
+                                  }}
+                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                >
+                                  <FaQrcode className="text-primary-600 text-lg" />
+                                  <span>Voir QR Code</span>
+                                </button>
+                                {guest.phone && (
+                                  <button
+                                    onClick={() => {
+                                      handleSendWhatsApp(guest)
+                                      setOpenActionMenu(null)
+                                    }}
+                                    className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                  >
+                                    <FaWhatsapp className="text-green-600 text-lg" />
+                                    <span>Envoyer WhatsApp</span>
+                                  </button>
+                                )}
+                                <Link
+                                  to={`/events/${eventId}/guests/${guest.id}/edit`}
+                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                  onClick={() => setOpenActionMenu(null)}
+                                >
+                                  <FaEdit className="text-primary-600 text-lg" />
+                                  <span>Modifier</span>
+                                </Link>
+                                <button
+                                  onClick={() => {
+                                    handleDelete(guest.id)
+                                    setOpenActionMenu(null)
+                                  }}
+                                  className="w-full px-4 py-3 text-left text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors"
+                                >
+                                  <FaTrash className="text-lg" />
+                                  <span>Supprimer</span>
+                                </button>
+                              </motion.div>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Modal de détails de l'invité */}
+        <AnimatePresence>
+          {showGuestDetails && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+                onClick={() => {
+                  setShowGuestDetails(false)
+                  setGuestDetails(null)
+                }}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-bold text-gray-900">Détails de l'invité</h2>
+                    <button
+                      onClick={() => {
+                        setShowGuestDetails(false)
+                        setGuestDetails(null)
+                      }}
+                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      <FaTimes className="text-xl" />
+                    </button>
+                  </div>
+
+                  {loadingDetails ? (
+                    <div className="flex justify-center py-8">
+                      <Loading />
+                    </div>
+                  ) : guestDetails ? (
+                    <div className="space-y-6">
+                      {/* Informations de base */}
+                      <Card>
+                        <h3 className="text-lg font-bold text-gray-900 mb-4">Informations</h3>
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3">
+                            <FaUsers className="text-primary-600" />
+                            <div>
+                              <p className="text-sm text-gray-600">Nom complet</p>
+                              <p className="font-medium text-gray-900">{guestDetails.full_name}</p>
+                            </div>
+                          </div>
+                          {guestDetails.phone && (
+                            <div className="flex items-center gap-3">
+                              <FaPhone className="text-primary-600" />
+                              <div>
+                                <p className="text-sm text-gray-600">Téléphone</p>
+                                <p className="font-medium text-gray-900">{guestDetails.phone}</p>
+                              </div>
+                            </div>
+                          )}
+                          {guestDetails.table && (
+                            <div className="flex items-center gap-3">
+                              <FaTable className="text-primary-600" />
+                              <div>
+                                <p className="text-sm text-gray-600">Table assignée</p>
+                                <p className="font-medium text-gray-900">{guestDetails.table.name}</p>
+                              </div>
+                            </div>
+                          )}
+                          <div className="flex items-center gap-3">
+                            <FaCheckCircle className={guestDetails.confirmed ? 'text-blue-600' : 'text-gray-400'} />
+                            <div>
+                              <p className="text-sm text-gray-600">Confirmation</p>
+                              <p className={`font-medium ${guestDetails.confirmed ? 'text-blue-600' : 'text-gray-500'}`}>
+                                {guestDetails.confirmed ? 'Confirmé' : 'Non confirmé'}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <FaCheckCircle className={guestDetails.has_entered ? 'text-green-600' : 'text-gray-400'} />
+                            <div>
+                              <p className="text-sm text-gray-600">Entrée</p>
+                              <p className={`font-medium ${guestDetails.has_entered ? 'text-green-600' : 'text-gray-500'}`}>
+                                {guestDetails.has_entered ? 'Entré' : 'Non entré'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+
+                      {/* Choix de menus */}
+                      {Object.keys(guestDetails.menusByCategory || {}).length > 0 ? (
+                        <Card>
+                          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                            <FaUtensils className="text-primary-600" />
+                            Menus choisis
+                          </h3>
+                          <div className="space-y-4">
+                            {Object.entries(guestDetails.menusByCategory).map(([categoryName, menus]) => (
+                              <div key={categoryName}>
+                                <h4 className="font-semibold text-gray-700 mb-2">{categoryName}</h4>
+                                <div className="space-y-2">
+                                  {menus.map((menu) => (
+                                    <div
+                                      key={menu.id}
+                                      className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg"
+                                    >
+                                      <FaCheckCircle className="text-green-600" />
+                                      <span className="text-gray-900">{menu.name}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </Card>
+                      ) : (
+                        <Card>
+                          <div className="text-center py-6">
+                            <FaUtensils className="text-4xl text-gray-300 mx-auto mb-3" />
+                            <p className="text-gray-600">Aucun menu sélectionné</p>
+                          </div>
+                        </Card>
+                      )}
+
+                      {/* QR Code */}
+                      {guestDetails.invitation && guestDetails.invitation.length > 0 && (
+                        <Card>
+                          <h3 className="text-lg font-bold text-gray-900 mb-4">QR Code</h3>
+                          <div className="flex justify-center">
+                            <QRCodeSVG
+                              value={generateQRCodeUrl(guestDetails.invitation[0].token)}
+                              size={150}
+                              level="H"
+                            />
+                          </div>
+                          <p className="text-xs text-gray-500 text-center mt-2">
+                            {generateQRCodeUrl(guestDetails.invitation[0].token)}
+                          </p>
+                        </Card>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-gray-600">Aucune donnée disponible</p>
+                    </div>
+                  )}
+                </motion.div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+      </div>
+    </DashboardLayout>
+  )
+}
+
+export default GuestsListPage
