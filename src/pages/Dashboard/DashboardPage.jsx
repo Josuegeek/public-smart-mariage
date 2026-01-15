@@ -4,6 +4,7 @@ import DashboardLayout from '../../components/layout/DashboardLayout'
 import Card from '../../components/common/Card'
 import Button from '../../components/common/Button'
 import Loading from '../../components/common/Loading'
+import { StatCardSkeleton, EventCardSkeleton } from '../../components/common/Skeleton'
 import { useStatistics } from '../../hooks/useStatistics'
 import { eventsService } from '../../services/eventsService'
 import { useState, useEffect } from 'react'
@@ -84,9 +85,7 @@ function DashboardPage() {
         {stats.loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {[...Array(4)].map((_, i) => (
-              <Card key={i}>
-                <Loading size="sm" />
-              </Card>
+              <StatCardSkeleton key={i} />
             ))}
           </div>
         ) : (
@@ -174,8 +173,10 @@ function DashboardPage() {
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-12">
-              <Loading size="lg" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(3)].map((_, i) => (
+                <EventCardSkeleton key={i} />
+              ))}
             </div>
           ) : error ? (
             <Card>

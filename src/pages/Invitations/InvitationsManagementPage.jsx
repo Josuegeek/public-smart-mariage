@@ -34,6 +34,7 @@ import {
   FaPhone,
   FaUtensils,
   FaTimes,
+  FaEllipsisV,
 } from 'react-icons/fa'
 
 function InvitationsManagementPage() {
@@ -48,6 +49,7 @@ function InvitationsManagementPage() {
   const [showGuestDetails, setShowGuestDetails] = useState(false)
   const [guestDetails, setGuestDetails] = useState(null)
   const [loadingDetails, setLoadingDetails] = useState(false)
+  const [openActionMenu, setOpenActionMenu] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState('all') // all, valid, invalid, entered, not_entered
   const [viewMode, setViewMode] = useState('table') // table, cards
@@ -471,7 +473,7 @@ function InvitationsManagementPage() {
                   {filteredInvitations.map((invitation) => (
                     <tr 
                       key={invitation.id} 
-                      className="hover:bg-gray-50 cursor-pointer"
+                      className="hover:bg-gray-50 cursor-pointer active:bg-gray-100"
                       onClick={() => handleViewGuestDetails(invitation)}
                     >
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -517,44 +519,132 @@ function InvitationsManagementPage() {
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                        {/* Actions pour grands écrans */}
+                        <div className="hidden md:flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
                           <button
                             onClick={() => handleShowQRCode(invitation)}
-                            className="text-primary-600 hover:text-primary-900"
+                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                             title="Voir QR Code"
                           >
-                            <FaQrcode />
+                            <FaQrcode className="text-lg" />
                           </button>
                           <button
                             onClick={() => handleCopyLink(invitation)}
-                            className="text-blue-600 hover:text-blue-900"
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                             title="Copier le lien"
                           >
-                            <FaCopy />
+                            <FaCopy className="text-lg" />
                           </button>
                           {invitation.guest?.phone && (
                             <button
                               onClick={() => handleSendWhatsApp(invitation)}
-                              className="text-green-600 hover:text-green-900"
+                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
                               title="Envoyer via WhatsApp"
                             >
-                              <FaWhatsapp />
+                              <FaWhatsapp className="text-lg" />
                             </button>
                           )}
                           <button
                             onClick={() => handleRegenerateToken(invitation)}
-                            className="text-amber-600 hover:text-amber-900"
+                            className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
                             title="Régénérer le token"
                           >
-                            <FaSync />
+                            <FaSync className="text-lg" />
                           </button>
                           <button
                             onClick={() => handleToggleValid(invitation)}
-                            className={invitation.is_valid ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}
+                            className={`p-2 rounded-lg transition-colors ${invitation.is_valid ? 'text-red-600 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`}
                             title={invitation.is_valid ? 'Désactiver' : 'Activer'}
                           >
-                            {invitation.is_valid ? <FaLock /> : <FaUnlock />}
+                            {invitation.is_valid ? <FaLock className="text-lg" /> : <FaUnlock className="text-lg" />}
                           </button>
+                        </div>
+
+                        {/* Menu 3 points pour petits écrans */}
+                        <div className="md:hidden relative" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => setOpenActionMenu(openActionMenu === invitation.id ? null : invitation.id)}
+                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                            title="Actions"
+                          >
+                            <FaEllipsisV className="text-lg" />
+                          </button>
+
+                          {openActionMenu === invitation.id && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-40"
+                                onClick={() => setOpenActionMenu(null)}
+                              />
+                              <motion.div
+                                initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
+                              >
+                                <button
+                                  onClick={() => {
+                                    handleShowQRCode(invitation)
+                                    setOpenActionMenu(null)
+                                  }}
+                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                >
+                                  <FaQrcode className="text-primary-600 text-lg" />
+                                  <span>Voir QR Code</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    handleCopyLink(invitation)
+                                    setOpenActionMenu(null)
+                                  }}
+                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                >
+                                  <FaCopy className="text-blue-600 text-lg" />
+                                  <span>Copier le lien</span>
+                                </button>
+                                {invitation.guest?.phone && (
+                                  <button
+                                    onClick={() => {
+                                      handleSendWhatsApp(invitation)
+                                      setOpenActionMenu(null)
+                                    }}
+                                    className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                  >
+                                    <FaWhatsapp className="text-green-600 text-lg" />
+                                    <span>Envoyer WhatsApp</span>
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => {
+                                    handleRegenerateToken(invitation)
+                                    setOpenActionMenu(null)
+                                  }}
+                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                >
+                                  <FaSync className="text-amber-600 text-lg" />
+                                  <span>Régénérer le token</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    handleToggleValid(invitation)
+                                    setOpenActionMenu(null)
+                                  }}
+                                  className={`w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center gap-3 transition-colors ${invitation.is_valid ? 'text-red-600' : 'text-green-600'}`}
+                                >
+                                  {invitation.is_valid ? (
+                                    <>
+                                      <FaLock className="text-lg" />
+                                      <span>Désactiver</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <FaUnlock className="text-lg" />
+                                      <span>Activer</span>
+                                    </>
+                                  )}
+                                </button>
+                              </motion.div>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -615,52 +705,144 @@ function InvitationsManagementPage() {
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleShowQRCode(invitation)}
-                      className="flex-1"
-                    >
-                      <FaQrcode className="mr-1" />
-                      QR
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleCopyLink(invitation)}
-                      className="flex-1"
-                    >
-                      <FaCopy className="mr-1" />
-                      Lien
-                    </Button>
-                    {invitation.guest?.phone && (
+                  <div className="pt-4 border-t border-gray-200">
+                    {/* Actions pour grands écrans */}
+                    <div className="hidden md:flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleSendWhatsApp(invitation)}
+                        onClick={() => handleShowQRCode(invitation)}
                         className="flex-1"
                       >
-                        <FaWhatsapp className="mr-1" />
-                        WhatsApp
+                        <FaQrcode className="mr-1" />
+                        QR
                       </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleRegenerateToken(invitation)}
-                      title="Régénérer le token"
-                    >
-                      <FaSync />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleToggleValid(invitation)}
-                      title={invitation.is_valid ? 'Désactiver' : 'Activer'}
-                    >
-                      {invitation.is_valid ? <FaLock /> : <FaUnlock />}
-                    </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleCopyLink(invitation)}
+                        className="flex-1"
+                      >
+                        <FaCopy className="mr-1" />
+                        Lien
+                      </Button>
+                      {invitation.guest?.phone && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleSendWhatsApp(invitation)}
+                          className="flex-1"
+                        >
+                          <FaWhatsapp className="mr-1" />
+                          WhatsApp
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleRegenerateToken(invitation)}
+                        title="Régénérer le token"
+                      >
+                        <FaSync />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleToggleValid(invitation)}
+                        title={invitation.is_valid ? 'Désactiver' : 'Activer'}
+                      >
+                        {invitation.is_valid ? <FaLock /> : <FaUnlock />}
+                      </Button>
+                    </div>
+
+                    {/* Menu 3 points pour petits écrans */}
+                    <div className="md:hidden flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
+                      <div className="relative">
+                        <button
+                          onClick={() => setOpenActionMenu(openActionMenu === invitation.id ? null : invitation.id)}
+                          className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                          title="Actions"
+                        >
+                          <FaEllipsisV className="text-lg" />
+                        </button>
+
+                        {openActionMenu === invitation.id && (
+                          <>
+                            <div
+                              className="fixed inset-0 z-40"
+                              onClick={() => setOpenActionMenu(null)}
+                            />
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                              animate={{ opacity: 1, scale: 1, y: 0 }}
+                              className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
+                            >
+                              <button
+                                onClick={() => {
+                                  handleShowQRCode(invitation)
+                                  setOpenActionMenu(null)
+                                }}
+                                className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                              >
+                                <FaQrcode className="text-primary-600 text-lg" />
+                                <span>Voir QR Code</span>
+                              </button>
+                              <button
+                                onClick={() => {
+                                  handleCopyLink(invitation)
+                                  setOpenActionMenu(null)
+                                }}
+                                className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                              >
+                                <FaCopy className="text-blue-600 text-lg" />
+                                <span>Copier le lien</span>
+                              </button>
+                              {invitation.guest?.phone && (
+                                <button
+                                  onClick={() => {
+                                    handleSendWhatsApp(invitation)
+                                    setOpenActionMenu(null)
+                                  }}
+                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                                >
+                                  <FaWhatsapp className="text-green-600 text-lg" />
+                                  <span>Envoyer WhatsApp</span>
+                                </button>
+                              )}
+                              <button
+                                onClick={() => {
+                                  handleRegenerateToken(invitation)
+                                  setOpenActionMenu(null)
+                                }}
+                                className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                              >
+                                <FaSync className="text-amber-600 text-lg" />
+                                <span>Régénérer le token</span>
+                              </button>
+                              <button
+                                onClick={() => {
+                                  handleToggleValid(invitation)
+                                  setOpenActionMenu(null)
+                                }}
+                                className={`w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center gap-3 transition-colors ${invitation.is_valid ? 'text-red-600' : 'text-green-600'}`}
+                              >
+                                {invitation.is_valid ? (
+                                  <>
+                                    <FaLock className="text-lg" />
+                                    <span>Désactiver</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <FaUnlock className="text-lg" />
+                                    <span>Activer</span>
+                                  </>
+                                )}
+                              </button>
+                            </motion.div>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </Card>

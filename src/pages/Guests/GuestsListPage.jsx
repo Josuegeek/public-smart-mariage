@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import DashboardLayout from '../../components/layout/DashboardLayout'
@@ -46,6 +46,34 @@ function GuestsListPage() {
   const [guestDetails, setGuestDetails] = useState(null)
   const [loadingDetails, setLoadingDetails] = useState(false)
   const [openActionMenu, setOpenActionMenu] = useState(null)
+  const menuRefs = useRef({})
+
+  // Fermer le menu quand on clique en dehors
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Vérifier si le clic est en dehors de tous les menus
+      const clickedOutside = Object.values(menuRefs.current).every(
+        (ref) => ref && !ref.contains(event.target)
+      )
+      
+      if (clickedOutside && openActionMenu) {
+        setOpenActionMenu(null)
+      }
+    }
+
+    if (openActionMenu) {
+      // Attendre un peu pour éviter que le clic qui ouvre le menu ne le ferme immédiatement
+      setTimeout(() => {
+        document.addEventListener('mousedown', handleClickOutside)
+        document.addEventListener('touchstart', handleClickOutside)
+      }, 100)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [openActionMenu])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -359,12 +387,19 @@ function GuestsListPage() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {guests.map((guest) => (
-                    <tr 
-                      key={guest.id} 
-                      className="hover:bg-gray-50 cursor-pointer"
-                      onClick={() => handleViewGuestDetails(guest)}
-                    >
+                          {guests.map((guest) => (
+                            <tr 
+                              key={guest.id} 
+                              className="hover:bg-gray-50 cursor-pointer active:bg-gray-100 touch-manipulation relative"
+                              onClick={(e) => {
+                                // Ne pas ouvrir les détails si on clique sur le menu ou si le menu est ouvert
+                                const target = e.target
+                                const isMenuClick = target.closest('.action-menu-container')
+                                if (!isMenuClick && openActionMenu !== guest.id) {
+                                  handleViewGuestDetails(guest)
+                                }
+                              }}
+                            >
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-gray-900">
                           {guest.full_name}
@@ -442,26 +477,35 @@ function GuestsListPage() {
                         </div>
 
                         {/* Menu 3 points pour petits écrans */}
-                        <div className="md:hidden relative" onClick={(e) => e.stopPropagation()}>
+                        <div 
+                          ref={(el) => {
+                            if (el) {
+                              menuRefs.current[guest.id] = el
+                            } else {
+                              delete menuRefs.current[guest.id]
+                            }
+                          }}
+                          className="md:hidden relative action-menu-container" 
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <button
-                            onClick={() => setOpenActionMenu(openActionMenu === guest.id ? null : guest.id)}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setOpenActionMenu(openActionMenu === guest.id ? null : guest.id)
+                            }}
+                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors action-menu-button relative z-30"
                             title="Actions"
                           >
                             <FaEllipsisV className="text-lg" />
                           </button>
 
                           {openActionMenu === guest.id && (
-                            <>
-                              <div
-                                className="fixed inset-0 z-40"
-                                onClick={() => setOpenActionMenu(null)}
-                              />
-                              <motion.div
-                                initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
-                              >
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                              animate={{ opacity: 1, scale: 1, y: 0 }}
+                              className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
+                              onClick={(e) => e.stopPropagation()}
+                            >
                                 <button
                                   onClick={() => {
                                     handleShowQRCode(guest)
@@ -503,7 +547,6 @@ function GuestsListPage() {
                                   <span>Supprimer</span>
                                 </button>
                               </motion.div>
-                            </>
                           )}
                         </div>
                       </td>
