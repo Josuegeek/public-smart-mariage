@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import DashboardLayout from '../../components/layout/DashboardLayout'
@@ -45,35 +45,8 @@ function GuestsListPage() {
   const [showGuestDetails, setShowGuestDetails] = useState(false)
   const [guestDetails, setGuestDetails] = useState(null)
   const [loadingDetails, setLoadingDetails] = useState(false)
-  const [openActionMenu, setOpenActionMenu] = useState(null)
-  const menuRefs = useRef({})
-
-  // Fermer le menu quand on clique en dehors
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      // Vérifier si le clic est en dehors de tous les menus
-      const clickedOutside = Object.values(menuRefs.current).every(
-        (ref) => ref && !ref.contains(event.target)
-      )
-      
-      if (clickedOutside && openActionMenu) {
-        setOpenActionMenu(null)
-      }
-    }
-
-    if (openActionMenu) {
-      // Attendre un peu pour éviter que le clic qui ouvre le menu ne le ferme immédiatement
-      setTimeout(() => {
-        document.addEventListener('mousedown', handleClickOutside)
-        document.addEventListener('touchstart', handleClickOutside)
-      }, 100)
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('touchstart', handleClickOutside)
-    }
-  }, [openActionMenu])
+  const [showActionModal, setShowActionModal] = useState(false)
+  const [selectedGuestForActions, setSelectedGuestForActions] = useState(null)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -131,7 +104,8 @@ function GuestsListPage() {
     const message = generateInvitationMessage(
       guest.full_name,
       invitationUrl,
-      event?.title
+      event?.title,
+      event?.whatsapp_message
     )
     openWhatsApp(guest.phone, message)
   }
@@ -278,7 +252,7 @@ function GuestsListPage() {
         </div>
 
         {/* Statistiques */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card>
             <div className="text-center">
               <p className="text-sm text-gray-600">Total</p>
@@ -364,13 +338,16 @@ function GuestsListPage() {
             </div>
           </Card>
         ) : (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <div className="overflow-x-auto">
+          <div className="bg-white h-max rounded-lg shadow overflow-y-visible">
+            <div className="overflow-x-auto overflow-y-visible">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Nom
+                      Actions
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Noms
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Téléphone
@@ -378,11 +355,8 @@ function GuestsListPage() {
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Table
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Confirmation / Entrée
-                    </th>
                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
+                      Confirmation / Entrée
                     </th>
                   </tr>
                 </thead>
@@ -392,14 +366,67 @@ function GuestsListPage() {
                               key={guest.id} 
                               className="hover:bg-gray-50 cursor-pointer active:bg-gray-100 touch-manipulation relative"
                               onClick={(e) => {
-                                // Ne pas ouvrir les détails si on clique sur le menu ou si le menu est ouvert
+                                // Ne pas ouvrir les détails si on clique sur le menu
                                 const target = e.target
                                 const isMenuClick = target.closest('.action-menu-container')
-                                if (!isMenuClick && openActionMenu !== guest.id) {
+                                if (!isMenuClick) {
                                   handleViewGuestDetails(guest)
                                 }
                               }}
                             >
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        {/* Actions pour grands écrans */}
+                        <div className="hidden md:flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => handleShowQRCode(guest)}
+                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            title="Voir QR Code"
+                          >
+                            <FaQrcode className="text-lg" />
+                          </button>
+                          {guest.phone && (
+                            <button
+                              onClick={() => handleSendWhatsApp(guest)}
+                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                              title="Envoyer via WhatsApp"
+                            >
+                              <FaWhatsapp className="text-lg" />
+                            </button>
+                          )}
+                          <Link
+                            to={`/events/${eventId}/guests/${guest.id}/edit`}
+                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            title="Modifier"
+                          >
+                            <FaEdit className="text-lg" />
+                          </Link>
+                          <button
+                            onClick={() => handleDelete(guest.id)}
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Supprimer"
+                          >
+                            <FaTrash className="text-lg" />
+                          </button>
+                        </div>
+
+                        {/* Menu 3 points pour petits écrans */}
+                        <div 
+                          className="md:hidden relative action-menu-container" 
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedGuestForActions(guest)
+                              setShowActionModal(true)
+                            }}
+                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors action-menu-button relative z-30"
+                            title="Actions"
+                          >
+                            <FaEllipsisV className="text-lg" />
+                          </button>
+                        </div>
+                      </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-gray-900">
                           {guest.full_name}
@@ -438,115 +465,6 @@ function GuestsListPage() {
                               <FaTimesCircle />
                               <span>Non entré</span>
                             </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        {/* Actions pour grands écrans */}
-                        <div className="hidden md:flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            onClick={() => handleShowQRCode(guest)}
-                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
-                            title="Voir QR Code"
-                          >
-                            <FaQrcode className="text-lg" />
-                          </button>
-                          {guest.phone && (
-                            <button
-                              onClick={() => handleSendWhatsApp(guest)}
-                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                              title="Envoyer via WhatsApp"
-                            >
-                              <FaWhatsapp className="text-lg" />
-                            </button>
-                          )}
-                          <Link
-                            to={`/events/${eventId}/guests/${guest.id}/edit`}
-                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
-                            title="Modifier"
-                          >
-                            <FaEdit className="text-lg" />
-                          </Link>
-                          <button
-                            onClick={() => handleDelete(guest.id)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Supprimer"
-                          >
-                            <FaTrash className="text-lg" />
-                          </button>
-                        </div>
-
-                        {/* Menu 3 points pour petits écrans */}
-                        <div 
-                          ref={(el) => {
-                            if (el) {
-                              menuRefs.current[guest.id] = el
-                            } else {
-                              delete menuRefs.current[guest.id]
-                            }
-                          }}
-                          className="md:hidden relative action-menu-container" 
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setOpenActionMenu(openActionMenu === guest.id ? null : guest.id)
-                            }}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors action-menu-button relative z-30"
-                            title="Actions"
-                          >
-                            <FaEllipsisV className="text-lg" />
-                          </button>
-
-                          {openActionMenu === guest.id && (
-                            <motion.div
-                              initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                              animate={{ opacity: 1, scale: 1, y: 0 }}
-                              className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50 py-2"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                                <button
-                                  onClick={() => {
-                                    handleShowQRCode(guest)
-                                    setOpenActionMenu(null)
-                                  }}
-                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
-                                >
-                                  <FaQrcode className="text-primary-600 text-lg" />
-                                  <span>Voir QR Code</span>
-                                </button>
-                                {guest.phone && (
-                                  <button
-                                    onClick={() => {
-                                      handleSendWhatsApp(guest)
-                                      setOpenActionMenu(null)
-                                    }}
-                                    className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
-                                  >
-                                    <FaWhatsapp className="text-green-600 text-lg" />
-                                    <span>Envoyer WhatsApp</span>
-                                  </button>
-                                )}
-                                <Link
-                                  to={`/events/${eventId}/guests/${guest.id}/edit`}
-                                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
-                                  onClick={() => setOpenActionMenu(null)}
-                                >
-                                  <FaEdit className="text-primary-600 text-lg" />
-                                  <span>Modifier</span>
-                                </Link>
-                                <button
-                                  onClick={() => {
-                                    handleDelete(guest.id)
-                                    setOpenActionMenu(null)
-                                  }}
-                                  className="w-full px-4 py-3 text-left text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors"
-                                >
-                                  <FaTrash className="text-lg" />
-                                  <span>Supprimer</span>
-                                </button>
-                              </motion.div>
                           )}
                         </div>
                       </td>
@@ -699,12 +617,157 @@ function GuestsListPage() {
                           </p>
                         </Card>
                       )}
+
+                      {/* Actions */}
+                      <Card>
+                        <h3 className="text-lg font-bold text-gray-900 mb-4">Actions</h3>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            onClick={() => {
+                              const guest = guests.find(g => g.id === guestDetails.id)
+                              if (guest) {
+                                handleShowQRCode(guest)
+                              }
+                            }}
+                            className="flex items-center justify-center gap-2 px-4 py-3 bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors"
+                          >
+                            <FaQrcode className="text-lg" />
+                            <span>QR Code</span>
+                          </button>
+                          {guestDetails.phone && (
+                            <button
+                              onClick={() => {
+                                const guest = guests.find(g => g.id === guestDetails.id)
+                                if (guest) {
+                                  handleSendWhatsApp(guest)
+                                }
+                              }}
+                              className="flex items-center justify-center gap-2 px-4 py-3 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors"
+                            >
+                              <FaWhatsapp className="text-lg" />
+                              <span>WhatsApp</span>
+                            </button>
+                          )}
+                          <Link
+                            to={`/events/${eventId}/guests/${guestDetails.id}/edit`}
+                            className="flex items-center justify-center gap-2 px-4 py-3 bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors"
+                          >
+                            <FaEdit className="text-lg" />
+                            <span>Modifier</span>
+                          </Link>
+                          <button
+                            onClick={() => {
+                              if (confirm('Êtes-vous sûr de vouloir supprimer cet invité ?')) {
+                                handleDelete(guestDetails.id)
+                                setShowGuestDetails(false)
+                                setGuestDetails(null)
+                              }
+                            }}
+                            className="flex items-center justify-center gap-2 px-4 py-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                          >
+                            <FaTrash className="text-lg" />
+                            <span>Supprimer</span>
+                          </button>
+                        </div>
+                      </Card>
                     </div>
                   ) : (
                     <div className="text-center py-8">
                       <p className="text-gray-600">Aucune donnée disponible</p>
                     </div>
                   )}
+                </motion.div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
+        {/* Modal d'actions pour mobile */}
+        <AnimatePresence>
+          {showActionModal && selectedGuestForActions && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end md:items-center justify-center p-4"
+                onClick={() => {
+                  setShowActionModal(false)
+                  setSelectedGuestForActions(null)
+                }}
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 100 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 100 }}
+                  className="bg-white rounded-t-lg md:rounded-lg p-6 w-full max-w-md"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-xl font-bold text-gray-900">
+                      Actions - {selectedGuestForActions.full_name}
+                    </h3>
+                    <button
+                      onClick={() => {
+                        setShowActionModal(false)
+                        setSelectedGuestForActions(null)
+                      }}
+                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      <FaTimes className="text-xl" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => {
+                        handleShowQRCode(selectedGuestForActions)
+                        setShowActionModal(false)
+                        setSelectedGuestForActions(null)
+                      }}
+                      className="w-full px-4 py-4 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors rounded-lg border border-gray-200"
+                    >
+                      <FaQrcode className="text-primary-600 text-xl" />
+                      <span className="font-medium">Voir QR Code</span>
+                    </button>
+                    {selectedGuestForActions.phone && (
+                      <button
+                        onClick={() => {
+                          handleSendWhatsApp(selectedGuestForActions)
+                          setShowActionModal(false)
+                          setSelectedGuestForActions(null)
+                        }}
+                        className="w-full px-4 py-4 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors rounded-lg border border-gray-200"
+                      >
+                        <FaWhatsapp className="text-green-600 text-xl" />
+                        <span className="font-medium">Envoyer WhatsApp</span>
+                      </button>
+                    )}
+                    <Link
+                      to={`/events/${eventId}/guests/${selectedGuestForActions.id}/edit`}
+                      className="w-full px-4 py-4 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors rounded-lg border border-gray-200"
+                      onClick={() => {
+                        setShowActionModal(false)
+                        setSelectedGuestForActions(null)
+                      }}
+                    >
+                      <FaEdit className="text-primary-600 text-xl" />
+                      <span className="font-medium">Modifier</span>
+                    </Link>
+                    <button
+                      onClick={() => {
+                        if (confirm('Êtes-vous sûr de vouloir supprimer cet invité ?')) {
+                          handleDelete(selectedGuestForActions.id)
+                          setShowActionModal(false)
+                          setSelectedGuestForActions(null)
+                        }
+                      }}
+                      className="w-full px-4 py-4 text-left text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors rounded-lg border border-red-200"
+                    >
+                      <FaTrash className="text-xl" />
+                      <span className="font-medium">Supprimer</span>
+                    </button>
+                  </div>
                 </motion.div>
               </motion.div>
             </>

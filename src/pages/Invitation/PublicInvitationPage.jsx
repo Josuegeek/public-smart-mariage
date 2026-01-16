@@ -18,6 +18,7 @@ import {
   FaUtensils,
   FaWineGlass,
   FaUserCheck,
+  FaEnvelope,
 } from 'react-icons/fa'
 
 function PublicInvitationPage() {
@@ -143,7 +144,42 @@ function PublicInvitationPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-amber-50 flex items-center justify-center">
-        <Loading size="lg" />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex flex-col items-center justify-center space-y-6"
+        >
+          {/* Icône de l'application */}
+          <motion.div
+            initial={{ scale: 0.8 }}
+            animate={{ scale: 1 }}
+            transition={{ 
+              duration: 0.5,
+              repeat: Infinity,
+              repeatType: "reverse",
+              repeatDelay: 0.3
+            }}
+            className="bg-primary-600 rounded-full p-6 shadow-lg"
+          >
+            <FaEnvelope className="text-6xl text-white" />
+          </motion.div>
+          
+          {/* Texte de chargement */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-center"
+          >
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Smart Invitation</h2>
+            <p className="text-lg text-gray-600">
+              Chargement de votre invitation intelligente 😊..
+            </p>
+          </motion.div>
+          
+          {/* Spinner */}
+          <Loading size="lg" />
+        </motion.div>
       </div>
     )
   }

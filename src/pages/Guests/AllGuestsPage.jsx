@@ -101,7 +101,8 @@ function AllGuestsPage() {
     const message = generateInvitationMessage(
       guest.full_name,
       invitationUrl,
-      guest.event?.title
+      guest.event?.title,
+      guest.event?.whatsapp_message
     )
     openWhatsApp(guest.phone, message)
   }

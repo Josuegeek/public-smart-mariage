@@ -161,7 +161,7 @@ function EventsListPage() {
                       to={`/events/${event.id}`}
                       className="flex-1"
                     >
-                      <Button variant="outline" size="sm" className="w-full">
+                      <Button variant="outline" size="sm" className="flex items-center justify-center w-full">
                         <FaEye className="mr-2" />
                         Voir
                       </Button>
@@ -170,7 +170,7 @@ function EventsListPage() {
                       to={`/events/${event.id}/edit`}
                       className="flex-1"
                     >
-                      <Button variant="ghost" size="sm" className="w-full">
+                      <Button variant="ghost" size="sm" className="flex items-center justify-center w-full">
                         <FaEdit className="mr-2" />
                         Modifier
                       </Button>

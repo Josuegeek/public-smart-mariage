@@ -83,13 +83,13 @@ function DashboardPage() {
 
         {/* Statistics Cards */}
         {stats.loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {[...Array(4)].map((_, i) => (
               <StatCardSkeleton key={i} />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -255,7 +255,7 @@ function DashboardPage() {
                         to={`/events/${event.id}`}
                         className="flex-1"
                       >
-                        <Button variant="outline" size="sm" className="w-full">
+                        <Button variant="outline" size="sm" className="flex items-center justify-center w-full">
                           <FaEye className="mr-2" />
                           Voir
                         </Button>
@@ -264,7 +264,7 @@ function DashboardPage() {
                         to={`/events/${event.id}/edit`}
                         className="flex-1"
                       >
-                        <Button variant="ghost" size="sm" className="w-full">
+                        <Button variant="ghost" size="sm" className="flex items-center justify-center w-full">
                           <FaEdit className="mr-2" />
                           Modifier
                         </Button>

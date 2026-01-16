@@ -35,16 +35,30 @@ export const generateWhatsAppLink = (phone, message) => {
 }
 
 /**
- * Génère un message d'invitation par défaut
+ * Génère un message d'invitation par défaut ou personnalisé
  * @param {string} guestName - Nom de l'invité
  * @param {string} invitationUrl - URL de l'invitation
  * @param {string} eventTitle - Titre de l'événement
+ * @param {string} customMessage - Message personnalisé de l'événement (optionnel)
  * @returns {string} Message formaté
  */
-export const generateInvitationMessage = (guestName, invitationUrl, eventTitle = '') => {
+export const generateInvitationMessage = (guestName, invitationUrl, eventTitle = '', customMessage = '') => {
   // Normaliser l'URL pour qu'elle soit cliquable
   const formattedUrl = normalizeUrl(invitationUrl)
   
+  // Si un message personnalisé est fourni, l'utiliser et remplacer les placeholders
+  if (customMessage && customMessage.trim()) {
+    let message = customMessage
+    // Remplacer {guest} par le nom de l'invité
+    message = message.replace(/{guest}/g, guestName)
+    // Remplacer {link} par l'URL formatée
+    message = message.replace(/{link}/g, formattedUrl)
+    // Remplacer aussi {url} au cas où
+    message = message.replace(/{url}/g, formattedUrl)
+    return message
+  }
+  
+  // Sinon, utiliser le message par défaut
   // Formatage optimisé pour que WhatsApp détecte le lien comme cliquable
   return `Bonjour ${guestName}${eventTitle ? `,\n\nVous êtes invité(e) à ${eventTitle}` : ''}.\n\nCliquez sur ce lien pour accéder à votre invitation :\n\n${formattedUrl}\n\nAu plaisir de vous voir !`
 }

@@ -22,6 +22,9 @@ import {
   FaUserFriends,
   FaUtensils,
   FaTable,
+  FaUserShield,
+  FaShieldAlt,
+  FaUserCheck,
 } from 'react-icons/fa'
 
 function EventDetailPage() {
@@ -286,49 +289,49 @@ function EventDetailPage() {
               <h2 className="text-xl font-bold text-gray-900 mb-4">Actions rapides</h2>
               <div className="space-y-3">
                 <Link to={`/events/${id}/guests`} className="block">
-                  <Button variant="outline" className="w-full">
-                    <FaUsers className="mr-2" />
+                  <Button variant="outline" className="flex items-center justify-center w-full">
+                    <FaUserFriends className="mr-2" />
                     Gérer les invités
                   </Button>
                 </Link>
                 <Link to={`/events/${id}/invitations`} className="block">
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="flex items-center justify-center w-full">
                     <FaQrcode className="mr-2" />
                     Voir les invitations
                   </Button>
                 </Link>
                 <Link to={`/protocol/${id}`} className="block">
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="flex items-center justify-center w-full">
                     <FaUtensils className="mr-2" />
                     Protocole
                   </Button>
                 </Link>
                 <Link to={`/security/${id}`} className="block">
-                  <Button variant="outline" className="w-full">
-                    <FaQrcode className="mr-2" />
+                  <Button variant="outline" className="flex items-center justify-center w-full">
+                    <FaShieldAlt className="mr-2" />
                     Sécurité
                   </Button>
                 </Link>
                 <Link to={`/security/${id}/members`} className="block">
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="flex items-center justify-center w-full">
                     <FaUsers className="mr-2" />
                     Membres Sécurité
                   </Button>
                 </Link>
                 <Link to={`/protocol/${id}/members`} className="block">
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="flex items-center justify-center w-full">
                     <FaUsers className="mr-2" />
                     Membres Protocole
                   </Button>
                 </Link>
                 <Link to={`/events/${id}/tables`} className="block">
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="flex items-center justify-center w-full">
                     <FaTable className="mr-2" />
                     Gérer les tables
                   </Button>
                 </Link>
                 <Link to={`/events/${id}/menus`} className="block">
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="flex items-center justify-center w-full">
                     <FaUtensils className="mr-2" />
                     Gérer les menus
                   </Button>

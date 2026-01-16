@@ -11,6 +11,7 @@ export const eventSchema = z.object({
   location: z.string().min(3, 'Le lieu est requis'),
   program: z.string().optional(),
   welcome_message: z.string().optional(),
+  whatsapp_message: z.string().optional(),
   room_address: z.string().optional(),
   status: z.enum(['draft', 'published', 'completed', 'cancelled']).default('draft'),
 })

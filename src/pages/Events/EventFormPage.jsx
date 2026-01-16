@@ -58,6 +58,7 @@ function EventFormPage() {
           setValue('location', data.location || '')
           setValue('program', data.program || '')
           setValue('welcome_message', data.welcome_message || '')
+          setValue('whatsapp_message', data.whatsapp_message || '')
           setValue('status', data.status || 'draft')
           setValue('room_address', data.room_address || '')
 
@@ -73,6 +74,10 @@ function EventFormPage() {
         }
       }
       fetchEvent()
+    } else {
+      // Pour la création, définir le message WhatsApp par défaut
+      const defaultWhatsAppMessage = "Cher {guest}, avec tout l'honneur qu'on vous doit, nous vous informons que vous êtes invités à notre mariage. Cliquez sur ce lien pour accéder à votre invitation : {link}"
+      setValue('whatsapp_message', defaultWhatsAppMessage)
     }
   }, [id, isEdit, setValue])
 
@@ -372,6 +377,24 @@ function EventFormPage() {
                     rows={4}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                     placeholder="Message personnalisé pour vos invités..."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Message WhatsApp
+                  </label>
+                  <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <p className="text-sm text-blue-800">
+                      <strong>💡 Astuce :</strong> Utilisez <code className="bg-blue-100 px-1 rounded">{'{guest}'}</code> dans votre message pour indiquer l'endroit où le nom de l'invité sera automatiquement inséré. 
+                      Par exemple : &quot;Cher {'{guest}'}, avec tout l'honneur qu'on vous doit, nous vous informons que vous êtes invités à notre mariage...&quot; Vous pouvez aussi utiliser {'{link}'} pour insérer automatiquement le lien d'invitation.
+                    </p>
+                  </div>
+                  <textarea
+                    {...register('whatsapp_message')}
+                    rows={6}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    placeholder="Cher {guest}, avec tout l'honneur qu'on vous doit, nous vous informons que vous êtes invités à notre mariage..."
                   />
                 </div>
 
