@@ -10,7 +10,7 @@ import Button from '../../components/common/Button'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale/fr'
 import { QRCodeSVG } from 'qrcode.react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   FaCalendarAlt,
   FaMapMarkerAlt,
@@ -32,6 +32,25 @@ function PublicInvitationPage() {
   const [success, setSuccess] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [confirmationSuccess, setConfirmationSuccess] = useState(false)
+  const [currentLoadingText, setCurrentLoadingText] = useState(0)
+
+  const loadingTexts = [
+    "Chargement de votre invitation intelligente 😊..",
+    "Choisissez ce dont vous aurez besoin dans le menu 🍴",
+    "Confirmez votre présence 🎉",
+    "Visualisez votre code QR 🔗"
+  ]
+
+  // Rotation des textes de chargement
+  useEffect(() => {
+    if (loading) {
+      const interval = setInterval(() => {
+        setCurrentLoadingText((prev) => (prev + 1) % loadingTexts.length)
+      }, 1500) // Change toutes les 1.5 secondes
+
+      return () => clearInterval(interval)
+    }
+  }, [loading, loadingTexts.length])
 
   useEffect(() => {
     const fetchInvitation = async () => {
@@ -172,9 +191,19 @@ function PublicInvitationPage() {
             className="text-center"
           >
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Smart Invitation</h2>
-            <p className="text-lg text-gray-600">
-              Chargement de votre invitation intelligente 😊..
-            </p>
+            <div className="text-lg text-gray-600 min-h-[2rem] flex items-center justify-center">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={currentLoadingText}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {loadingTexts[currentLoadingText]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
           </motion.div>
           
           {/* Spinner */}
