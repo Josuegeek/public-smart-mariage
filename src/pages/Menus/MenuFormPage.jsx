@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { toast } from '../../utils/toast'
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import DashboardLayout from '../../components/layout/DashboardLayout'
@@ -92,12 +93,12 @@ function MenuFormPage() {
 
   const onSubmit = async (data) => {
     if (!isOrganizer && !isSuperAdmin) {
-      alert('Vous n\'avez pas les permissions nécessaires')
+      toast.error('Vous n\'avez pas les permissions nécessaires')
       return
     }
 
     if (categories.length === 0) {
-      alert('Vous devez d\'abord créer une catégorie avant d\'ajouter un menu')
+      toast.warning('Vous devez d\'abord créer une catégorie avant d\'ajouter un menu')
       navigate(`/events/${eventId}/menus/categories/new`)
       return
     }

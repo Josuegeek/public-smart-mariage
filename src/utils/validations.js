@@ -8,6 +8,8 @@ export const eventSchema = z.object({
   groom_name: z.string().min(2, 'Le nom du marié est requis'),
   bride_name: z.string().min(2, 'Le nom de la mariée est requis'),
   event_date: z.string().min(1, 'La date est requise'),
+  start_time: z.string().optional(),
+  end_time: z.string().optional(),
   location: z.string().min(3, 'Le lieu est requis'),
   program: z.string().optional(),
   welcome_message: z.string().optional(),

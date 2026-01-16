@@ -12,7 +12,7 @@ import { eventsService } from '../../services/eventsService'
 import { useStorage } from '../../hooks/useStorage'
 import { eventSchema } from '../../utils/validations'
 import { STORAGE_BUCKETS } from '../../utils/constants'
-import { motion } from 'framer-motion'
+import { toast } from '../../utils/toast'
 import { FaUpload, FaImage, FaTimes, FaArrowLeft } from 'react-icons/fa'
 
 function EventFormPage() {
@@ -23,7 +23,6 @@ function EventFormPage() {
   const { upload, uploading } = useStorage()
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(isEdit)
-  const [error, setError] = useState(null)
   const [event, setEvent] = useState(null)
 
   const [coupleImage, setCoupleImage] = useState(null)
@@ -38,7 +37,6 @@ function EventFormPage() {
     handleSubmit,
     formState: { errors },
     setValue,
-    watch,
   } = useForm({
     resolver: zodResolver(eventSchema),
   })
@@ -55,6 +53,8 @@ function EventFormPage() {
           setValue('groom_name', data.groom_name)
           setValue('bride_name', data.bride_name)
           setValue('event_date', new Date(data.event_date).toISOString().slice(0, 16))
+          setValue('start_time', data.start_time ? new Date(data.start_time).toISOString().slice(0, 16) : '')
+          setValue('end_time', data.end_time ? new Date(data.end_time).toISOString().slice(0, 16) : '')
           setValue('location', data.location || '')
           setValue('program', data.program || '')
           setValue('welcome_message', data.welcome_message || '')
@@ -68,7 +68,7 @@ function EventFormPage() {
           if (data.room_image) setGroomImagePreview(data.room_image)
         } catch (err) {
           console.error('Error fetching event:', err)
-          setError('Erreur lors du chargement de l\'événement')
+          toast.error('Erreur lors du chargement de l\'événement')
         } finally {
           setFetching(false)
         }
@@ -100,12 +100,11 @@ function EventFormPage() {
 
   const onSubmit = async (data) => {
     if (!userRole?.organizer_id) {
-      setError('Organisateur non trouvé')
+      toast.error('Organisateur non trouvé')
       return
     }
 
     setLoading(true)
-    setError(null)
 
     try {
       // Upload des images
@@ -130,18 +129,22 @@ function EventFormPage() {
         cover_image: coverImageUrl,
         room_image: groomImageUrl,
         event_date: new Date(data.event_date).toISOString(),
+        start_time: data.start_time ? new Date(data.start_time).toISOString() : null,
+        end_time: data.end_time ? new Date(data.end_time).toISOString() : null,
       }
 
       if (isEdit) {
         await eventsService.updateEvent(id, eventData)
+        toast.success('Événement modifié avec succès')
       } else {
         await eventsService.createEvent(eventData)
+        toast.success('Événement créé avec succès')
       }
 
       navigate('/events')
     } catch (err) {
       console.error('Error saving event:', err)
-      setError(err.message || 'Erreur lors de la sauvegarde')
+      toast.error(err.message || 'Erreur lors de la sauvegarde')
     } finally {
       setLoading(false)
     }
@@ -174,11 +177,6 @@ function EventFormPage() {
         </div>
 
         <Card>
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
-              {error}
-            </div>
-          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Informations générales */}
@@ -231,6 +229,24 @@ function EventFormPage() {
                     register={register}
                     error={errors.location?.message}
                     required
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    label="Début de l'événement"
+                    type="datetime-local"
+                    name="start_time"
+                    register={register}
+                    error={errors.start_time?.message}
+                  />
+
+                  <Input
+                    label="Fin de l'événement"
+                    type="datetime-local"
+                    name="end_time"
+                    register={register}
+                    error={errors.end_time?.message}
                   />
                 </div>
 

@@ -319,6 +319,30 @@ function PublicInvitationPage() {
               </div>
             </div>
 
+            {event.start_time && (
+              <div className="flex items-start gap-3">
+                <FaCalendarAlt className="text-primary-600 mt-1" />
+                <div>
+                  <p className="text-sm text-gray-600">Début de l'événement</p>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {format(new Date(event.start_time), 'PPP à HH:mm', { locale: fr })}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {event.end_time && (
+              <div className="flex items-start gap-3">
+                <FaCalendarAlt className="text-primary-600 mt-1" />
+                <div>
+                  <p className="text-sm text-gray-600">Fin de l'événement</p>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {format(new Date(event.end_time), 'PPP à HH:mm', { locale: fr })}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {event.location && (
               <div className="flex items-start gap-3">
                 <FaMapMarkerAlt className="text-primary-600 mt-1" />

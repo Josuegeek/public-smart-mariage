@@ -13,6 +13,7 @@ import { eventsService } from '../../services/eventsService'
 import { invitationsService } from '../../services/invitationsService'
 import { tablesService } from '../../services/tablesService'
 import { guestSchema } from '../../utils/validations'
+import { toast } from '../../utils/toast'
 import { motion } from 'framer-motion'
 import { FaArrowLeft, FaTable } from 'react-icons/fa'
 
@@ -57,7 +58,7 @@ function GuestFormPage() {
         }
       } catch (err) {
         console.error('Error fetching data:', err)
-        setError('Erreur lors du chargement des données')
+        toast.error('Erreur lors du chargement des données')
       } finally {
         setFetching(false)
       }
@@ -83,18 +84,20 @@ function GuestFormPage() {
       let savedGuest
       if (isEdit) {
         savedGuest = await guestsService.updateGuest(guestId, guestData)
+        toast.success('Invité modifié avec succès')
       } else {
         savedGuest = await guestsService.createGuest(guestData)
         
         // Créer automatiquement une invitation avec QR code
         const token = invitationsService.generateToken()
         await invitationsService.createInvitation(savedGuest.id, token)
+        toast.success('Invité créé avec succès')
       }
 
       navigate(`/events/${eventId}/guests`)
     } catch (err) {
       console.error('Error saving guest:', err)
-      setError(err.message || 'Erreur lors de la sauvegarde')
+      toast.error(err.message || 'Erreur lors de la sauvegarde')
     } finally {
       setLoading(false)
     }
@@ -127,11 +130,6 @@ function GuestFormPage() {
         </div>
 
         <Card>
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
-              {error}
-            </div>
-          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <Input
