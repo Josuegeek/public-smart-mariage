@@ -54,18 +54,18 @@ function Footer() {
               <li className="flex items-center gap-2">
                 <FaEnvelope className="text-primary-400" />
                 <a href="mailto:contact@smartinvitation.com" className="hover:text-white transition-colors">
-                  contact@smartinvitation.com
+                  contact-smartinvitation@gmail.com
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <FaPhone className="text-primary-400" />
-                <a href="tel:+33123456789" className="hover:text-white transition-colors">
-                  +33 1 23 45 67 89
+                <a href="tel:+243816332364" className="hover:text-white transition-colors">
+                  +243 816 332 364
                 </a>
               </li>
               <li className="flex items-start gap-2">
                 <FaMapMarkerAlt className="text-primary-400 mt-1" />
-                <span>Paris, France</span>
+                <span>Kinshasa, République Démocratique du Congo</span>
               </li>
             </ul>
           </div>
