@@ -23,6 +23,7 @@ function EventFormPage() {
   const { upload, uploading } = useStorage()
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(isEdit)
+  const [error, setError] = useState(null)
   const [event, setEvent] = useState(null)
 
   const [coupleImage, setCoupleImage] = useState(null)
@@ -53,8 +54,13 @@ function EventFormPage() {
           setValue('groom_name', data.groom_name)
           setValue('bride_name', data.bride_name)
           setValue('event_date', new Date(data.event_date).toISOString().slice(0, 16))
-          setValue('start_time', data.start_time ? new Date(data.start_time).toISOString().slice(0, 16) : '')
-          setValue('end_time', data.end_time ? new Date(data.end_time).toISOString().slice(0, 16) : '')
+          // Pour les champs time, extraire uniquement l'heure (HH:mm)
+          setValue('start_at', data.start_at ? (typeof data.start_at === 'string' && data.start_at.includes('T') 
+            ? new Date(data.start_at).toTimeString().slice(0, 5) 
+            : data.start_at.slice(0, 5)) : '')
+          setValue('end_at', data.end_at ? (typeof data.end_at === 'string' && data.end_at.includes('T')
+            ? new Date(data.end_at).toTimeString().slice(0, 5)
+            : data.end_at.slice(0, 5)) : '')
           setValue('location', data.location || '')
           setValue('program', data.program || '')
           setValue('welcome_message', data.welcome_message || '')
@@ -68,7 +74,9 @@ function EventFormPage() {
           if (data.room_image) setGroomImagePreview(data.room_image)
         } catch (err) {
           console.error('Error fetching event:', err)
-          toast.error('Erreur lors du chargement de l\'événement')
+          const errorMsg = 'Erreur lors du chargement de l\'événement'
+          setError(errorMsg)
+          toast.error(errorMsg)
         } finally {
           setFetching(false)
         }
@@ -81,15 +89,36 @@ function EventFormPage() {
     }
   }, [id, isEdit, setValue])
 
-  const handleImageChange = (e, setImage, setPreview) => {
+  const handleImageChange = async (e, setImage, setPreview, isCoverImage = false) => {
     const file = e.target.files[0]
     if (file) {
-      setImage(file)
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        setPreview(reader.result)
+      try {
+        let processedFile = file
+        
+        // Pour l'image de couverture, valider et redimensionner si nécessaire
+        if (isCoverImage) {
+          const { checkImageDimensions, resizeImage } = await import('../../utils/imageUtils')
+          
+          // Vérifier les dimensions
+          const hasCorrectDimensions = await checkImageDimensions(file, 1024, 650).catch(() => false)
+          
+          if (!hasCorrectDimensions) {
+            // Redimensionner l'image
+            const resizedBlob = await resizeImage(file, 1024, 650)
+            processedFile = new File([resizedBlob], file.name, { type: 'image/jpeg' })
+          }
+        }
+        
+        setImage(processedFile)
+        const reader = new FileReader()
+        reader.onloadend = () => {
+          setPreview(reader.result)
+        }
+        reader.readAsDataURL(processedFile)
+      } catch (error) {
+        console.error('Erreur lors du traitement de l\'image:', error)
+        toast.error('Erreur lors du traitement de l\'image')
       }
-      reader.readAsDataURL(file)
     }
   }
 
@@ -100,11 +129,14 @@ function EventFormPage() {
 
   const onSubmit = async (data) => {
     if (!userRole?.organizer_id) {
-      toast.error('Organisateur non trouvé')
+      const errorMsg = 'Organisateur non trouvé'
+      setError(errorMsg)
+      toast.error(errorMsg)
       return
     }
 
     setLoading(true)
+    setError(null)
 
     try {
       // Upload des images
@@ -129,8 +161,9 @@ function EventFormPage() {
         cover_image: coverImageUrl,
         room_image: groomImageUrl,
         event_date: new Date(data.event_date).toISOString(),
-        start_time: data.start_time ? new Date(data.start_time).toISOString() : null,
-        end_time: data.end_time ? new Date(data.end_time).toISOString() : null,
+        // Pour les champs time, envoyer uniquement l'heure au format HH:mm:ss
+        start_at: data.start_at ? (data.start_at.length === 5 ? `${data.start_at}:00` : data.start_at) : null,
+        end_at: data.end_at ? (data.end_at.length === 5 ? `${data.end_at}:00` : data.end_at) : null,
       }
 
       if (isEdit) {
@@ -144,7 +177,9 @@ function EventFormPage() {
       navigate('/events')
     } catch (err) {
       console.error('Error saving event:', err)
-      toast.error(err.message || 'Erreur lors de la sauvegarde')
+      const errorMsg = err.message || 'Erreur lors de la sauvegarde'
+      setError(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setLoading(false)
     }
@@ -177,6 +212,11 @@ function EventFormPage() {
         </div>
 
         <Card>
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Informations générales */}
@@ -235,18 +275,18 @@ function EventFormPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Input
                     label="Début de l'événement"
-                    type="datetime-local"
-                    name="start_time"
+                    type="time"
+                    name="start_at"
                     register={register}
-                    error={errors.start_time?.message}
+                    error={errors.start_at?.message}
                   />
 
                   <Input
                     label="Fin de l'événement"
-                    type="datetime-local"
-                    name="end_time"
+                    type="time"
+                    name="end_at"
                     register={register}
-                    error={errors.end_time?.message}
+                    error={errors.end_at?.message}
                   />
                 </div>
 
@@ -301,8 +341,11 @@ function EventFormPage() {
                 {/* Image de couverture */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Image de couverture
+                    Image de l'invitation <span className="text-gray-500 text-xs">(recommandé: 1024px × 650px)</span>
                   </label>
+                  <p className="text-xs text-gray-500 mb-2">
+                    La photo sera automatiquement redimensionnée à 1024px × 650px si nécessaire.
+                  </p>
                   {coverImagePreview ? (
                     <div className="relative inline-block">
                       <img
@@ -326,7 +369,7 @@ function EventFormPage() {
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        onChange={(e) => handleImageChange(e, setCoverImage, setCoverImagePreview)}
+                        onChange={(e) => handleImageChange(e, setCoverImage, setCoverImagePreview, true)}
                       />
                     </label>
                   )}

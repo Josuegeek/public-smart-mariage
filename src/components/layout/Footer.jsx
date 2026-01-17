@@ -5,9 +5,9 @@ function Footer() {
   return (
     <footer className="bg-gray-900 text-gray-300">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
           {/* Brand */}
-          <div className="col-span-1 md:col-span-2">
+          <div className="col-span-1 md:col-span-2 lg:col-span-2">
             <h3 className="text-2xl font-bold text-white mb-4">Smart Invitation</h3>
             <p className="text-gray-400 mb-4">
               La solution complète pour gérer vos mariages et événements avec élégance et simplicité.
@@ -42,6 +42,23 @@ function Footer() {
               <li>
                 <Link to="/auth/signup" className="hover:text-white transition-colors">
                   Inscription
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h4 className="text-white font-semibold mb-4">Légal</h4>
+            <ul className="space-y-2">
+              <li>
+                <Link to="/privacy" className="hover:text-white transition-colors">
+                  Confidentialité
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className="hover:text-white transition-colors">
+                  Conditions d'utilisation
                 </Link>
               </li>
             </ul>

@@ -10,7 +10,8 @@ import { eventsService } from '../../services/eventsService'
 import { invitationsService } from '../../services/invitationsService'
 import { menusService } from '../../services/menusService'
 import { supabase } from '../../lib/supabase'
-import { openWhatsApp, generateInvitationMessage } from '../../utils/whatsapp'
+import { sendInvitationWithCoverAndQRCode } from '../../utils/whatsapp'
+import { toast } from '../../utils/toast'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale/fr'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -88,26 +89,34 @@ function GuestsListPage() {
     }
   }
 
-  const handleSendWhatsApp = (guest) => {
+  const handleSendWhatsApp = async (guest) => {
     if (!guest.phone) {
-      alert('Aucun numéro de téléphone enregistré pour cet invité')
+      toast.error('Aucun numéro de téléphone enregistré pour cet invité')
       return
     }
 
     const invitation = guest.invitation?.[0]
     if (!invitation) {
-      alert('Aucune invitation générée pour cet invité')
+      toast.error('Aucune invitation générée pour cet invité')
       return
     }
 
-    const invitationUrl = `${window.location.origin}/invitation/${invitation.token}`
-    const message = generateInvitationMessage(
-      guest.full_name,
-      invitationUrl,
-      event?.title,
-      event?.whatsapp_message
-    )
-    openWhatsApp(guest.phone, message)
+    try {
+      const invitationUrl = `${window.location.origin}/invitation/${invitation.token}`
+      await sendInvitationWithCoverAndQRCode(
+        guest.phone,
+        guest.full_name,
+        invitationUrl,
+        event?.title || '',
+        event?.whatsapp_message || '',
+        event?.cover_image || null,
+        invitation.id
+      )
+      toast.success('Message WhatsApp envoyé avec succès')
+    } catch (error) {
+      console.error('Erreur lors de l\'envoi WhatsApp:', error)
+      toast.error(error.message || 'Erreur lors de l\'envoi du message WhatsApp')
+    }
   }
 
   const handleShowQRCode = async (guest) => {

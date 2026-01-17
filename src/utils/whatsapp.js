@@ -64,13 +64,97 @@ export const generateInvitationMessage = (guestName, invitationUrl, eventTitle =
 }
 
 /**
- * Ouvre WhatsApp avec le message pré-rempli
+ * Ouvre WhatsApp avec le message pré-rempli (méthode legacy)
  * @param {string} phone - Numéro de téléphone
  * @param {string} message - Message à pré-remplir
  */
 export const openWhatsApp = (phone, message) => {
   const link = generateWhatsAppLink(phone, message)
   window.open(link, '_blank')
+}
+
+/**
+ * Envoie un message WhatsApp via l'API Business avec texte et image
+ * @param {string} phone - Numéro de téléphone
+ * @param {string} message - Message texte
+ * @param {string} imageUrl - URL publique de l'image (hébergée sur Supabase)
+ * @returns {Promise<Object>} Réponse de l'API
+ */
+export const sendWhatsAppWithImage = async (phone, message, imageUrl) => {
+  const { sendWhatsAppMessageWithImage } = await import('./whatsappApi')
+  return sendWhatsAppMessageWithImage(phone, message, imageUrl)
+}
+
+/**
+ * Envoie une invitation WhatsApp avec image de couverture et QR code personnalisé
+ * @param {string} phone - Numéro de téléphone
+ * @param {string} guestName - Nom de l'invité
+ * @param {string} invitationUrl - URL de l'invitation
+ * @param {string} eventTitle - Titre de l'événement
+ * @param {string} customMessage - Message personnalisé (optionnel)
+ * @param {string} coverImageUrl - URL de l'image de couverture
+ * @param {string|number} invitationId - ID de l'invitation (pour nommer le fichier de manière unique)
+ * @returns {Promise<Object>} Réponse de l'API
+ */
+export const sendInvitationWithCoverAndQRCode = async (
+  phone,
+  guestName,
+  invitationUrl,
+  eventTitle = '',
+  customMessage = '',
+  coverImageUrl,
+  invitationId
+) => {
+  try {
+    // Générer le message
+    const message = generateInvitationMessage(guestName, invitationUrl, eventTitle, customMessage)
+    
+    // Si pas d'image de couverture, envoyer uniquement le message texte
+    if (!coverImageUrl) {
+      const { sendWhatsAppTextMessage } = await import('./whatsappApi')
+      return sendWhatsAppTextMessage(phone, message)
+    }
+    
+    // Générer le QR code
+    const { generateQRCodeDataUrl } = await import('./imageUtils')
+    const qrCodeDataUrl = await generateQRCodeDataUrl(invitationUrl, 200)
+    
+    // Générer l'image de couverture avec QR code
+    const { generateCoverWithQRCode } = await import('./imageUtils')
+    const coverWithQRCode = await generateCoverWithQRCode(
+      coverImageUrl,
+      qrCodeDataUrl,
+      200, // Taille du QR code
+      20,  // Marge
+      1024, // Largeur de couverture
+      650  // Hauteur de couverture
+    )
+    
+    // Créer un nom de fichier basé sur l'ID de l'invitation pour réutiliser le même fichier
+    const fileName = invitationId ? `invitation-${invitationId}.jpg` : `invitation-${Date.now()}.jpg`
+    
+    // Convertir le Blob en File pour l'upload vers Supabase
+    const imageFile = new File([coverWithQRCode], fileName, {
+      type: 'image/jpeg',
+    })
+    
+    // Uploader l'image vers Supabase Storage (écrase si elle existe déjà)
+    const { uploadImage } = await import('../services/storageService')
+    const { STORAGE_BUCKETS } = await import('../utils/constants')
+    const uploadedImageUrl = await uploadImage(
+      imageFile, 
+      STORAGE_BUCKETS.INVITATIONS_IMAGES, 
+      'whatsapp-invitations',
+      true, // upsert = true pour écraser le fichier s'il existe
+      fileName // Nom de fichier personnalisé
+    )
+    
+    // Envoyer via l'API WhatsApp Business avec l'URL Supabase
+    return await sendWhatsAppWithImage(phone, message, uploadedImageUrl)
+  } catch (error) {
+    console.error('Erreur lors de l\'envoi de l\'invitation WhatsApp:', error)
+    throw error
+  }
 }
 
 /**

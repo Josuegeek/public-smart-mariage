@@ -78,10 +78,12 @@ function MenuFormPage() {
             is_active: menuData.is_active !== undefined ? menuData.is_active : true,
           })
         }
-      } catch (err) {
-        console.error('Error fetching data:', err)
-        setError('Erreur lors du chargement des données')
-      } finally {
+        } catch (err) {
+          console.error('Error fetching data:', err)
+          const errorMsg = 'Erreur lors du chargement des données'
+          setError(errorMsg)
+          toast.error(errorMsg)
+        } finally {
         setLoading(false)
       }
     }
@@ -93,12 +95,16 @@ function MenuFormPage() {
 
   const onSubmit = async (data) => {
     if (!isOrganizer && !isSuperAdmin) {
-      toast.error('Vous n\'avez pas les permissions nécessaires')
+      const errorMsg = 'Vous n\'avez pas les permissions nécessaires'
+      setError(errorMsg)
+      toast.error(errorMsg)
       return
     }
 
     if (categories.length === 0) {
-      toast.warning('Vous devez d\'abord créer une catégorie avant d\'ajouter un menu')
+      const warningMsg = 'Vous devez d\'abord créer une catégorie avant d\'ajouter un menu'
+      setError(warningMsg)
+      toast.warning(warningMsg)
       navigate(`/events/${eventId}/menus/categories/new`)
       return
     }
@@ -115,14 +121,18 @@ function MenuFormPage() {
 
       if (isEdit) {
         await menusService.updateMenu(menuId, menuData)
+        toast.success('Menu modifié avec succès')
       } else {
         await menusService.createMenu(menuData)
+        toast.success('Menu créé avec succès')
       }
 
       navigate(`/events/${eventId}/menus`)
     } catch (err) {
       console.error('Error saving menu:', err)
-      setError(err.message || 'Erreur lors de la sauvegarde')
+      const errorMsg = err.message || 'Erreur lors de la sauvegarde'
+      setError(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSaving(false)
     }

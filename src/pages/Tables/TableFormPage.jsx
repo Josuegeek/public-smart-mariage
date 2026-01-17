@@ -67,10 +67,12 @@ function TableFormPage() {
             capacity: tableData.capacity?.toString() || '',
           })
         }
-      } catch (err) {
-        console.error('Error fetching data:', err)
-        setError('Erreur lors du chargement des données')
-      } finally {
+        } catch (err) {
+          console.error('Error fetching data:', err)
+          const errorMsg = 'Erreur lors du chargement des données'
+          setError(errorMsg)
+          toast.error(errorMsg)
+        } finally {
         setLoading(false)
       }
     }
@@ -82,7 +84,9 @@ function TableFormPage() {
 
   const onSubmit = async (data) => {
     if (!isOrganizer && !isSuperAdmin) {
-      toast.error('Vous n\'avez pas les permissions nécessaires')
+      const errorMsg = 'Vous n\'avez pas les permissions nécessaires'
+      setError(errorMsg)
+      toast.error(errorMsg)
       return
     }
 
@@ -98,14 +102,18 @@ function TableFormPage() {
 
       if (isEdit) {
         await tablesService.updateTable(tableId, tableData)
+        toast.success('Table modifiée avec succès')
       } else {
         await tablesService.createTable(tableData)
+        toast.success('Table créée avec succès')
       }
 
       navigate(`/events/${eventId}/tables`)
     } catch (err) {
       console.error('Error saving table:', err)
-      setError(err.message || 'Erreur lors de la sauvegarde')
+      const errorMsg = err.message || 'Erreur lors de la sauvegarde'
+      setError(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setSaving(false)
     }

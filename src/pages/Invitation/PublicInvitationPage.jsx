@@ -319,25 +319,39 @@ function PublicInvitationPage() {
               </div>
             </div>
 
-            {event.start_time && (
+            {event.start_at && (
               <div className="flex items-start gap-3">
                 <FaCalendarAlt className="text-primary-600 mt-1" />
                 <div>
                   <p className="text-sm text-gray-600">Début de l'événement</p>
                   <p className="text-lg font-semibold text-gray-900">
-                    {format(new Date(event.start_time), 'PPP à HH:mm', { locale: fr })}
+                    {(() => {
+                      // Combiner la date de l'événement avec l'heure de début
+                      const eventDate = new Date(event.event_date)
+                      const [hours, minutes] = event.start_at.split(':')
+                      const startDateTime = new Date(eventDate)
+                      startDateTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0)
+                      return format(startDateTime, 'PPP à HH:mm', { locale: fr })
+                    })()}
                   </p>
                 </div>
               </div>
             )}
 
-            {event.end_time && (
+            {event.end_at && (
               <div className="flex items-start gap-3">
                 <FaCalendarAlt className="text-primary-600 mt-1" />
                 <div>
                   <p className="text-sm text-gray-600">Fin de l'événement</p>
                   <p className="text-lg font-semibold text-gray-900">
-                    {format(new Date(event.end_time), 'PPP à HH:mm', { locale: fr })}
+                    {(() => {
+                      // Combiner la date de l'événement avec l'heure de fin
+                      const eventDate = new Date(event.event_date)
+                      const [hours, minutes] = event.end_at.split(':')
+                      const endDateTime = new Date(eventDate)
+                      endDateTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0)
+                      return format(endDateTime, 'PPP à HH:mm', { locale: fr })
+                    })()}
                   </p>
                 </div>
               </div>

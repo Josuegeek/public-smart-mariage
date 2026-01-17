@@ -97,7 +97,9 @@ function GuestFormPage() {
       navigate(`/events/${eventId}/guests`)
     } catch (err) {
       console.error('Error saving guest:', err)
-      toast.error(err.message || 'Erreur lors de la sauvegarde')
+      const errorMsg = err.message || 'Erreur lors de la sauvegarde'
+      setError(errorMsg)
+      toast.error(errorMsg)
     } finally {
       setLoading(false)
     }
@@ -130,6 +132,11 @@ function GuestFormPage() {
         </div>
 
         <Card>
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <Input

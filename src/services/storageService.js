@@ -6,9 +6,11 @@ import { STORAGE_BUCKETS, ACCEPTED_IMAGE_TYPES, MAX_IMAGE_SIZE } from '../utils/
  * @param {File} file - Le fichier image à uploader
  * @param {string} bucket - Le nom du bucket (par défaut: invitations-images)
  * @param {string} folder - Le dossier dans le bucket (optionnel)
+ * @param {boolean} upsert - Si true, écrase le fichier s'il existe déjà (défaut: false)
+ * @param {string} customFileName - Nom de fichier personnalisé (optionnel)
  * @returns {Promise<string>} L'URL publique de l'image
  */
-export const uploadImage = async (file, bucket = STORAGE_BUCKETS.INVITATIONS_IMAGES, folder = '') => {
+export const uploadImage = async (file, bucket = STORAGE_BUCKETS.INVITATIONS_IMAGES, folder = '', upsert = false, customFileName = null) => {
   // Validation du type de fichier
   if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
     throw new Error('Type de fichier non supporté. Utilisez JPEG, PNG ou WebP.')
@@ -19,17 +21,35 @@ export const uploadImage = async (file, bucket = STORAGE_BUCKETS.INVITATIONS_IMA
     throw new Error(`Fichier trop volumineux. Taille maximale: ${MAX_IMAGE_SIZE / 1024 / 1024}MB`)
   }
 
-  // Générer un nom de fichier unique
+  // Utiliser un nom de fichier personnalisé ou générer un nom unique
   const fileExt = file.name.split('.').pop()
-  const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`
+  const fileName = customFileName || `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`
   const filePath = folder ? `${folder}/${fileName}` : fileName
+
+  // Si upsert est activé, supprimer d'abord le fichier existant s'il existe
+  // (car Supabase Storage RLS peut bloquer l'écrasement direct)
+  if (upsert) {
+    try {
+      const { error: deleteError } = await supabase.storage
+        .from(bucket)
+        .remove([filePath])
+      
+      // Ignorer l'erreur si le fichier n'existe pas
+      if (deleteError && !deleteError.message.includes('not found')) {
+        console.warn('Erreur lors de la suppression du fichier existant:', deleteError.message)
+      }
+    } catch (err) {
+      // Ignorer les erreurs de suppression
+      console.warn('Erreur lors de la tentative de suppression:', err)
+    }
+  }
 
   // Upload vers Supabase Storage
   const { data, error } = await supabase.storage
     .from(bucket)
     .upload(filePath, file, {
       cacheControl: '3600',
-      upsert: false,
+      upsert: false, // Toujours false car on a supprimé avant si nécessaire
     })
 
   if (error) {
