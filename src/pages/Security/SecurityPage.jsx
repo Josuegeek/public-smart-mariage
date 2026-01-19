@@ -84,7 +84,10 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
 
   const handleValidateEntry = async (skipConfirmation = false) => {
     if (!tokenInput.trim()) {
-      alert('Veuillez entrer un token')
+      // Ne montrer l'alerte que pour la saisie manuelle, pas pour le scan
+      if (!skipConfirmation && !pendingGuest) {
+        alert('Veuillez entrer un token')
+      }
       return
     }
 
@@ -166,7 +169,6 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
 
   const verifyGuestForConfirmation = async () => {
     if (!tokenInput.trim()) {
-      alert('Veuillez entrer un token')
       return
     }
 

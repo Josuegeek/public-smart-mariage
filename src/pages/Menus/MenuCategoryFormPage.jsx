@@ -73,12 +73,12 @@ function MenuCategoryFormPage() {
 
   const onSubmit = async (data) => {
     console.log("User ", user, "User Role ", userRole)
-    if (!isOrganizer && !isSuperAdmin) {
-      const errorMsg = 'Vous n\'avez pas les permissions nécessaires à cela'
-      setError(errorMsg)
-      toast.error(errorMsg)
-      return
-    }
+    // if (!isOrganizer && !isSuperAdmin) {
+    //   const errorMsg = 'Vous n\'avez pas les permissions nécessaires à cela'
+    //   setError(errorMsg)
+    //   toast.error(errorMsg)
+    //   return
+    // }
 
     setSaving(true)
     setError(null)
