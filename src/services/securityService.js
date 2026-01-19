@@ -7,6 +7,44 @@ import { guestsService } from './guestsService'
  */
 export const securityService = {
   /**
+   * Vérifie un invité via token sans valider l'entrée (pour confirmation)
+   */
+  verifyGuest: async (token) => {
+    try {
+      // Récupérer l'invitation
+      const invitation = await invitationsService.getInvitationByToken(token)
+      
+      if (!invitation) {
+        return {
+          success: false,
+          message: 'Invitation non trouvée'
+        }
+      }
+
+      if (!invitation.is_valid) {
+        return {
+          success: false,
+          message: 'Invitation invalide'
+        }
+      }
+
+      // Récupérer les détails complets de l'invité avec sa table et menu
+      const guestWithDetails = await guestsService.getGuestById(invitation.guest.id)
+      
+      return {
+        success: true,
+        guest: guestWithDetails,
+        invitation: invitation
+      }
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message || 'Erreur lors de la vérification'
+      }
+    }
+  },
+
+  /**
    * Valide une entrée via token d'invitation
    */
   validateEntry: async (token, memberId = null) => {

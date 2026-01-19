@@ -22,7 +22,7 @@ const categorySchema = z.object({
 function MenuCategoryFormPage() {
   const { eventId, id: categoryId } = useParams()
   const navigate = useNavigate()
-  const { userRole } = useAuth()
+  const { userRole, user } = useAuth()
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -72,8 +72,9 @@ function MenuCategoryFormPage() {
   }, [eventId, categoryId, isEdit, reset])
 
   const onSubmit = async (data) => {
+    console.log("User ", user, "User Role ", userRole)
     if (!isOrganizer && !isSuperAdmin) {
-      const errorMsg = 'Vous n\'avez pas les permissions nécessaires'
+      const errorMsg = 'Vous n\'avez pas les permissions nécessaires à cela'
       setError(errorMsg)
       toast.error(errorMsg)
       return

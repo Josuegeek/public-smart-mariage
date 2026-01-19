@@ -46,6 +46,8 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [showCamera, setShowCamera] = useState(false)
   const [cameraError, setCameraError] = useState(null)
+  const [pendingGuest, setPendingGuest] = useState(null)
+  const [showConfirmation, setShowConfirmation] = useState(false)
   const inputRef = useRef(null)
   const qrCodeRef = useRef(null)
 
@@ -80,14 +82,21 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
     }
   }, [activeTab])
 
-  const handleValidateEntry = async () => {
+  const handleValidateEntry = async (skipConfirmation = false) => {
     if (!tokenInput.trim()) {
       alert('Veuillez entrer un token')
       return
     }
 
+    // Si on n'a pas encore vérifié l'invité et qu'on ne saute pas la confirmation
+    if (!skipConfirmation && !pendingGuest) {
+      await verifyGuestForConfirmation()
+      return
+    }
+
     setValidating(true)
     setError(null)
+    setShowConfirmation(false)
 
     try {
       // Si pas de membre (organisateur accédant directement), créer un membre automatique
@@ -151,7 +160,57 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
       })
     } finally {
       setValidating(false)
+      setPendingGuest(null)
     }
+  }
+
+  const verifyGuestForConfirmation = async () => {
+    if (!tokenInput.trim()) {
+      alert('Veuillez entrer un token')
+      return
+    }
+
+    setValidating(true)
+    setError(null)
+
+    try {
+      // Vérifier d'abord l'invité sans valider l'entrée
+      const result = await securityService.verifyGuest(tokenInput.trim())
+      
+      if (result.success && result.guest) {
+        setPendingGuest(result.guest)
+        setShowConfirmation(true)
+      } else {
+        setLastAction({
+          type: 'error',
+          message: result.message || 'Invité non trouvé',
+        })
+        setTokenInput('')
+      }
+    } catch (err) {
+      setLastAction({
+        type: 'error',
+        message: err.message || 'Erreur lors de la vérification',
+      })
+    } finally {
+      setValidating(false)
+    }
+  }
+
+  const confirmEntry = async () => {
+    await handleValidateEntry(true)
+  }
+
+  const cancelConfirmation = () => {
+    setShowConfirmation(false)
+    setPendingGuest(null)
+    setTokenInput('')
+    // Re-focus sur l'input
+    setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus()
+      }
+    }, 100)
   }
 
   const handleValidateExit = async () => {
@@ -493,9 +552,9 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
                           setTokenInput(cleanToken)
                           setShowCamera(false)
                           setCameraError(null)
-                          // Auto-valider l'entrée après scan
+                          // Vérifier l'invité pour confirmation
                           setTimeout(() => {
-                            handleValidateEntry()
+                            verifyGuestForConfirmation()
                           }, 300)
                         }}
                         onError={(error) => setCameraError(error)}
@@ -511,6 +570,115 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
                       )}
                     </div>
                   )}
+
+                  {/* Modal de confirmation */}
+                  <AnimatePresence>
+                    {showConfirmation && pendingGuest && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+                      >
+                        <Card className="max-w-md w-full">
+                          <div className="text-center">
+                            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                              <FaUserCheck className="text-2xl text-green-600" />
+                            </div>
+                            
+                            <h3 className="text-xl font-bold text-gray-900 mb-4">
+                              Confirmer l'entrée
+                            </h3>
+                            
+                            <div className="bg-gray-50 rounded-lg p-4 mb-6 text-left">
+                              <div className="space-y-3">
+                                <div>
+                                  <p className="text-sm text-gray-600">Nom de l'invité</p>
+                                  <p className="font-semibold text-gray-900">{pendingGuest.full_name}</p>
+                                </div>
+                                
+                                {pendingGuest.phone && (
+                                  <div>
+                                    <p className="text-sm text-gray-600">Téléphone</p>
+                                    <p className="font-medium text-gray-900">{pendingGuest.phone}</p>
+                                  </div>
+                                )}
+                                
+                                {pendingGuest.table && (
+                                  <div>
+                                    <p className="text-sm text-gray-600">Table assignée</p>
+                                    <p className="font-medium text-gray-900">
+                                      Table {pendingGuest.table.name} 
+                                      {pendingGuest.table.capacity && (
+                                        <span className="text-sm text-gray-500 ml-2">
+                                          ({pendingGuest.table.capacity} places)
+                                        </span>
+                                      )}
+                                    </p>
+                                  </div>
+                                )}
+                                
+                                {pendingGuest.menu_choices && pendingGuest.menu_choices.length > 0 && (
+                                  <div>
+                                    <p className="text-sm text-gray-600">Menu choisi</p>
+                                    <p className="font-medium text-gray-900">
+                                      {pendingGuest.menu_choices.join(', ')}
+                                    </p>
+                                  </div>
+                                )}
+                                
+                                <div>
+                                  <p className="text-sm text-gray-600">Statut</p>
+                                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                    pendingGuest.has_entered 
+                                      ? 'bg-green-100 text-green-800' 
+                                      : 'bg-amber-100 text-amber-800'
+                                  }`}>
+                                    {pendingGuest.has_entered ? 'Déjà entré' : 'Non encore entré'}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="flex gap-3">
+                              <Button
+                                variant="outline"
+                                onClick={cancelConfirmation}
+                                disabled={validating}
+                                className="flex-1"
+                              >
+                                Annuler
+                              </Button>
+                              <Button
+                                variant="primary"
+                                onClick={confirmEntry}
+                                disabled={validating || pendingGuest.has_entered}
+                                className="flex-1"
+                              >
+                                {validating ? (
+                                  <span className="flex items-center justify-center gap-2">
+                                    <Loading size="sm" />
+                                    Validation...
+                                  </span>
+                                ) : (
+                                  <>
+                                    <FaUserCheck className="mr-2" />
+                                    Confirmer l'entrée
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                            
+                            {pendingGuest.has_entered && (
+                              <p className="text-sm text-amber-600 mt-3">
+                                Cet invité est déjà entré. Vous pouvez uniquement valider sa sortie.
+                              </p>
+                            )}
+                          </div>
+                        </Card>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   <div className="flex gap-3">
                     <Button
