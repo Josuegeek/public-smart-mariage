@@ -5,6 +5,109 @@ import { supabase } from '../lib/supabase'
  */
 export const protocolService = {
   /**
+   * Met à jour le statut de service d'une table
+   */
+  updateTableStatus: async (tableId, status) => {
+    const { data, error } = await supabase
+      .from('tables_event')
+      .update({ service_status: status })
+      .eq('id', tableId)
+      .select()
+      .single()
+
+    if (error) throw error
+    return data
+  },
+
+  /**
+   * Incrémente le nombre de commandes pour une boisson
+   */
+  incrementDrinkOrder: async (menuId) => {
+    // Récupérer le compteur actuel
+    const { data: currentData } = await supabase
+      .from('drink_counters')
+      .select('order_count')
+      .eq('menu_id', menuId)
+      .single()
+
+    if (currentData) {
+      // Incrémenter
+      const { data, error } = await supabase
+        .from('drink_counters')
+        .update({ 
+          order_count: currentData.order_count + 1,
+          updated_at: new Date().toISOString()
+        })
+        .eq('menu_id', menuId)
+        .select()
+        .single()
+
+      if (error) throw error
+      return data
+    } else {
+      // Créer si n'existe pas
+      const { data, error } = await supabase
+        .from('drink_counters')
+        .insert({
+          menu_id: menuId,
+          order_count: 1,
+          served_count: 0,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single()
+
+      if (error) throw error
+      return data
+    }
+  },
+
+  /**
+   * Incrémente le nombre de servis pour une boisson
+   */
+  incrementDrinkServed: async (menuId) => {
+    // Récupérer le compteur actuel
+    const { data: currentData } = await supabase
+      .from('drink_counters')
+      .select('order_count, served_count')
+      .eq('menu_id', menuId)
+      .single()
+
+    if (currentData) {
+      // Incrémenter
+      const { data, error } = await supabase
+        .from('drink_counters')
+        .update({ 
+          served_count: currentData.served_count + 1,
+          updated_at: new Date().toISOString()
+        })
+        .eq('menu_id', menuId)
+        .select()
+        .single()
+
+      if (error) throw error
+      return data
+    } else {
+      // Créer si n'existe pas
+      const { data, error } = await supabase
+        .from('drink_counters')
+        .insert({
+          menu_id: menuId,
+          order_count: 0,
+          served_count: 1,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single()
+
+      if (error) throw error
+      return data
+    }
+  },
+
+  /**
    * Récupère toutes les tables d'un événement avec leurs invités et menus
    */
   getTablesWithGuestsAndMenus: async (eventId) => {

@@ -557,8 +557,9 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
                           setCameraError(null)
                           // Vérifier l'invité pour confirmation
                           setTimeout(() => {
+                            console.log("Verifying")
                             verifyGuestForConfirmation()
-                          }, 300)
+                          }, 500)
                         }}
                         onError={(error) => setCameraError(error)}
                         onClose={() => {
