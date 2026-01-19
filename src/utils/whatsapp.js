@@ -64,7 +64,7 @@ export const generateInvitationMessage = (guestName, invitationUrl, eventTitle =
 }
 
 /**
- * Ouvre WhatsApp avec le message pré-rempli (méthode legacy)
+ * Ouvre WhatsApp avec le message pré-rempli via wa.me
  * @param {string} phone - Numéro de téléphone
  * @param {string} message - Message à pré-remplir
  */
@@ -74,19 +74,45 @@ export const openWhatsApp = (phone, message) => {
 }
 
 /**
- * Envoie un message WhatsApp via l'API Business avec texte et image
+ * Envoie un message WhatsApp via wa.me avec texte
  * @param {string} phone - Numéro de téléphone
  * @param {string} message - Message texte
- * @param {string} imageUrl - URL publique de l'image (hébergée sur Supabase)
- * @returns {Promise<Object>} Réponse de l'API
+ * @returns {Promise<Object>} Résultat de l'ouverture
  */
-export const sendWhatsAppWithImage = async (phone, message, imageUrl) => {
-  const { sendWhatsAppMessageWithImage } = await import('./whatsappApi')
-  return sendWhatsAppMessageWithImage(phone, message, imageUrl)
+export const sendWhatsAppTextMessage = async (phone, message) => {
+  try {
+    const link = generateWhatsAppLink(phone, message)
+    window.open(link, '_blank')
+    return { success: true, message: 'WhatsApp ouvert avec le message' }
+  } catch (error) {
+    console.error('Erreur lors de l\'ouverture de WhatsApp:', error)
+    throw error
+  }
 }
 
 /**
- * Envoie une invitation WhatsApp avec image de couverture et QR code personnalisé
+ * Envoie un message WhatsApp via wa.me avec image (texte seulement)
+ * @param {string} phone - Numéro de téléphone
+ * @param {string} message - Message texte
+ * @param {string} imageUrl - URL publique de l'image (non utilisée avec wa.me)
+ * @returns {Promise<Object>} Résultat de l'ouverture
+ */
+export const sendWhatsAppMessageWithImage = async (phone, message, imageUrl) => {
+  try {
+    // Avec wa.me, on ne peut pas inclure d'image directement
+    // On ajoute juste l'URL de l'image dans le message
+    const messageWithImage = imageUrl ? `${message}\n\nImage: ${imageUrl}` : message
+    const link = generateWhatsAppLink(phone, messageWithImage)
+    window.open(link, '_blank')
+    return { success: true, message: 'WhatsApp ouvert avec le message et image' }
+  } catch (error) {
+    console.error('Erreur lors de l\'ouverture de WhatsApp avec image:', error)
+    throw error
+  }
+}
+
+/**
+ * Envoie une invitation WhatsApp via wa.me (sans API)
  * @param {string} phone - Numéro de téléphone
  * @param {string} guestName - Nom de l'invité
  * @param {string} invitationUrl - URL de l'invitation
@@ -94,7 +120,7 @@ export const sendWhatsAppWithImage = async (phone, message, imageUrl) => {
  * @param {string} customMessage - Message personnalisé (optionnel)
  * @param {string} coverImageUrl - URL de l'image de couverture
  * @param {string|number} invitationId - ID de l'invitation (pour nommer le fichier de manière unique)
- * @returns {Promise<Object>} Réponse de l'API
+ * @returns {Promise<Object>} Résultat de l'ouverture
  */
 export const sendInvitationWithCoverAndQRCode = async (
   phone,
@@ -109,50 +135,39 @@ export const sendInvitationWithCoverAndQRCode = async (
     // Générer le message
     const message = generateInvitationMessage(guestName, invitationUrl, eventTitle, customMessage)
     
-    // Si pas d'image de couverture, envoyer uniquement le message texte
-    if (!coverImageUrl) {
-      const { sendWhatsAppTextMessage } = await import('./whatsappApi')
-      return sendWhatsAppTextMessage(phone, message)
+    let finalMessage = message
+    
+    // Si une image de couverture existe, on l'ajoute au message
+    if (coverImageUrl) {
+      finalMessage = `${message}\n\nImage de l'invitation: ${coverImageUrl}`
     }
     
-    // Générer le QR code
-    const { generateQRCodeDataUrl } = await import('./imageUtils')
-    const qrCodeDataUrl = await generateQRCodeDataUrl(invitationUrl, 200)
+    // Ouvrir WhatsApp avec le message
+    const link = generateWhatsAppLink(phone, finalMessage)
+    window.open(link, '_blank')
     
-    // Générer l'image de couverture avec QR code
-    const { generateCoverWithQRCode } = await import('./imageUtils')
-    const coverWithQRCode = await generateCoverWithQRCode(
-      coverImageUrl,
-      qrCodeDataUrl,
-      200, // Taille du QR code
-      20,  // Marge
-      1024, // Largeur de couverture
-      650  // Hauteur de couverture
-    )
-    
-    // Créer un nom de fichier basé sur l'ID de l'invitation pour réutiliser le même fichier
-    const fileName = invitationId ? `invitation-${invitationId}.jpg` : `invitation-${Date.now()}.jpg`
-    
-    // Convertir le Blob en File pour l'upload vers Supabase
-    const imageFile = new File([coverWithQRCode], fileName, {
-      type: 'image/jpeg',
-    })
-    
-    // Uploader l'image vers Supabase Storage (écrase si elle existe déjà)
-    const { uploadImage } = await import('../services/storageService')
-    const { STORAGE_BUCKETS } = await import('../utils/constants')
-    const uploadedImageUrl = await uploadImage(
-      imageFile, 
-      STORAGE_BUCKETS.INVITATIONS_IMAGES, 
-      'whatsapp-invitations',
-      true, // upsert = true pour écraser le fichier s'il existe
-      fileName // Nom de fichier personnalisé
-    )
-    
-    // Envoyer via l'API WhatsApp Business avec l'URL Supabase
-    return await sendWhatsAppWithImage(phone, message, uploadedImageUrl)
+    return { success: true, message: 'WhatsApp ouvert avec l\'invitation' }
   } catch (error) {
     console.error('Erreur lors de l\'envoi de l\'invitation WhatsApp:', error)
+    throw error
+  }
+}
+
+/**
+ * Lance le processus d'envoi de message WhatsApp
+ * @param {string} phone - Numéro de téléphone
+ * @param {string} message - Message à envoyer
+ * @param {string} imageUrl - URL de l'image (optionnel)
+ */
+export const sendWhatsAppMessage = async (phone, message, imageUrl = null) => {
+  try {
+    if (imageUrl) {
+      return await sendWhatsAppMessageWithImage(phone, message, imageUrl)
+    } else {
+      return await sendWhatsAppTextMessage(phone, message)
+    }
+  } catch (error) {
+    console.error('Erreur lors de l\'envoi WhatsApp:', error)
     throw error
   }
 }

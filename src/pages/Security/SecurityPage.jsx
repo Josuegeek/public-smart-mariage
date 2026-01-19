@@ -169,6 +169,7 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
 
   const verifyGuestForConfirmation = async () => {
     if (!tokenInput.trim()) {
+      alert('Veuillez entrer un token')
       return
     }
 
