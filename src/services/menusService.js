@@ -5,14 +5,14 @@ import { supabase } from '../lib/supabase'
  */
 export const menusService = {
   /**
-   * Récupère tous les menus d'un événement (groupés par catégorie)
+   * Récupère tous les menus (groupés par catégorie)
    */
-  getMenusByEvent: async (eventId) => {
-    // Récupérer les catégories de l'événement
+  getAllMenus: async () => {
+    // Récupérer toutes les catégories (globales)
     const { data: categories, error: categoriesError } = await supabase
       .from('menu_categories')
       .select('*')
-      .eq('event_id', eventId)
+      .order('name')
 
     if (categoriesError) throw categoriesError
 
@@ -38,13 +38,70 @@ export const menusService = {
   },
 
   /**
-   * Récupère les catégories de menus d'un événement
+   * Récupère tous les menus d'un événement (groupés par catégorie)
    */
-  getCategoriesByEvent: async (eventId) => {
+  getMenusByEvent: async (eventId) => {
+    // Récupérer toutes les catégories (globales)
+    const { data: categories, error: categoriesError } = await supabase
+      .from('menu_categories')
+      .select('*')
+      .order('name')
+
+    if (categoriesError) throw categoriesError
+
+    // Récupérer les invités de l'événement pour voir leurs choix de menus
+    const { data: guests, error: guestsError } = await supabase
+      .from('guests')
+      .select('id')
+      .eq('event_id', eventId)
+
+    if (guestsError) throw guestsError
+
+    const guestIds = (guests || []).map(g => g.id)
+
+    // Récupérer les choix de menus pour cet événement
+    let menuChoices = []
+    if (guestIds.length > 0) {
+      const { data: choices, error: choicesError } = await supabase
+        .from('menu_choices')
+        .select('menu_id')
+        .in('guest_id', guestIds)
+
+      if (choicesError) throw choicesError
+      menuChoices = choices || []
+    }
+
+    const selectedMenuIds = [...new Set(menuChoices.map(c => c.menu_id))]
+
+    // Récupérer les menus pour chaque catégorie
+    const menusWithCategories = await Promise.all(
+      (categories || []).map(async (category) => {
+        const { data: menus, error: menusError } = await supabase
+          .from('menus')
+          .select('*')
+          .eq('category_id', category.id)
+          .eq('is_active', true)
+
+        if (menusError) throw menusError
+
+        return (menus || []).map(menu => ({
+          ...menu,
+          category,
+          isSelected: selectedMenuIds.includes(menu.id),
+        }))
+      })
+    )
+
+    return menusWithCategories.flat()
+  },
+
+  /**
+   * Récupère toutes les catégories de menus (globales)
+   */
+  getAllCategories: async () => {
     const { data, error } = await supabase
       .from('menu_categories')
       .select('*')
-      .eq('event_id', eventId)
       .order('name')
 
     if (error) throw error
@@ -52,17 +109,20 @@ export const menusService = {
   },
 
   /**
+   * Récupère les catégories de menus d'un événement (retourne toutes les catégories globales)
+   * @deprecated Utiliser getAllCategories à la place
+   */
+  getCategoriesByEvent: async (eventId) => {
+    // Retourne toutes les catégories globales
+    return await menusService.getAllCategories()
+  },
+
+  /**
    * Crée une catégorie de menu
+   * @deprecated Les catégories sont maintenant fixes, utiliser les catégories prédéfinies
    */
   createCategory: async (categoryData) => {
-    const { data, error } = await supabase
-      .from('menu_categories')
-      .insert([categoryData])
-      .select()
-      .single()
-
-    if (error) throw error
-    return data
+    throw new Error('La création de catégories n\'est plus supportée. Utilisez les catégories prédéfinies.')
   },
 
   /**
@@ -95,29 +155,18 @@ export const menusService = {
 
   /**
    * Met à jour une catégorie
+   * @deprecated Les catégories sont maintenant fixes
    */
   updateCategory: async (categoryId, categoryData) => {
-    const { data, error } = await supabase
-      .from('menu_categories')
-      .update(categoryData)
-      .eq('id', categoryId)
-      .select()
-      .single()
-
-    if (error) throw error
-    return data
+    throw new Error('La modification de catégories n\'est plus supportée. Les catégories sont maintenant fixes.')
   },
 
   /**
    * Supprime une catégorie
+   * @deprecated Les catégories sont maintenant fixes
    */
   deleteCategory: async (categoryId) => {
-    const { error } = await supabase
-      .from('menu_categories')
-      .delete()
-      .eq('id', categoryId)
-
-    if (error) throw error
+    throw new Error('La suppression de catégories n\'est plus supportée. Les catégories sont maintenant fixes.')
   },
 
   /**
@@ -140,7 +189,10 @@ export const menusService = {
   getMenuById: async (menuId) => {
     const { data, error } = await supabase
       .from('menus')
-      .select('*')
+      .select(`
+        *,
+        category:menu_categories (*)
+      `)
       .eq('id', menuId)
       .single()
 
@@ -239,4 +291,38 @@ export const menusService = {
     if (error) throw error
     return count || 0
   },
+
+  /**
+   * Récupère les catégories fixes prédéfinies
+   */
+  getFixedCategories: () => [
+    {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      name: 'Entrée'
+    },
+    {
+      id: '550e8400-e29b-41d4-a716-446655440001',
+      name: 'Plat principal'
+    },
+    {
+      id: '550e8400-e29b-41d4-a716-446655440002',
+      name: 'Dessert'
+    },
+    {
+      id: '550e8400-e29b-41d4-a716-446655440003',
+      name: 'Boisson'
+    },
+    {
+      id: '550e8400-e29b-41d4-a716-446655440004',
+      name: 'Apéritif'
+    },
+    {
+      id: '550e8400-e29b-41d4-a716-446655440005',
+      name: 'Vin'
+    },
+    {
+      id: '550e8400-e29b-41d4-a716-446655440006',
+      name: 'Cocktail'
+    }
+  ]
 }

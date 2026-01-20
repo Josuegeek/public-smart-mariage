@@ -55,43 +55,51 @@ function MenuFormPage() {
   const isActive = watch('is_active')
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchCategories = async () => {
       try {
-        const [eventData, categoriesData] = await Promise.all([
-          eventsService.getEventById(eventId),
-          menusService.getCategoriesByEvent(eventId),
-        ])
-        setEvent(eventData)
+        const categoriesData = await menusService.getAllCategories()
         setCategories(categoriesData || [])
+      } catch (err) {
+        console.error('Error fetching categories:', err)
+        setError('Erreur lors du chargement des catégories')
+      }
+    }
 
-        // Si création avec catégorie pré-sélectionnée depuis l'URL
-        const categoryParam = searchParams.get('category')
-        if (categoryParam && !isEdit) {
-          setValue('category_id', categoryParam)
-        }
+    const fetchEventAndMenu = async () => {
+      if (!eventId) {
+        setError('ID de l\'événement manquant.')
+        setLoading(false)
+        return
+      }
+      try {
+        const eventData = await eventsService.getEventById(eventId)
+        setEvent(eventData)
 
         if (isEdit) {
           const menuData = await menusService.getMenuById(menuId)
-          reset({
-            name: menuData.name || '',
-            category_id: menuData.category_id || '',
-            is_active: menuData.is_active !== undefined ? menuData.is_active : true,
-          })
+          if (menuData) {
+            reset({
+              name: menuData.name,
+              category_id: menuData.category_id,
+              is_active: menuData.is_active,
+            })
+          }
         }
-        } catch (err) {
-          console.error('Error fetching data:', err)
-          const errorMsg = 'Erreur lors du chargement des données'
-          setError(errorMsg)
-          toast.error(errorMsg)
-        } finally {
+      } catch (err) {
+        console.error('Error fetching data:', err)
+        setError('Erreur lors du chargement des données')
+      } finally {
         setLoading(false)
       }
     }
 
-    if (eventId) {
-      fetchData()
+    fetchCategories()
+    if (isEdit) {
+      fetchEventAndMenu()
+    } else {
+      fetchEventAndMenu()
     }
-  }, [eventId, menuId, isEdit, searchParams, setValue, reset])
+  }, [eventId, menuId, isEdit])
 
   const onSubmit = async (data) => {
     if (!isOrganizer && !isSuperAdmin) {

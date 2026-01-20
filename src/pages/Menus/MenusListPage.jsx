@@ -95,7 +95,7 @@ function MenusListPage() {
     }
     try {
       const [categoriesData, eventData] = await Promise.all([
-        menusService.getCategoriesByEvent(eventId),
+        menusService.getAllCategories(),
         eventsService.getEventById(eventId),
       ])
       setCategories(categoriesData || [])

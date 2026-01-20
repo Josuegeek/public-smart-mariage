@@ -13,7 +13,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
-import { FaArrowLeft, FaSave } from 'react-icons/fa'
+import { FaArrowLeft, FaSave, FaInfo } from 'react-icons/fa'
 
 const categorySchema = z.object({
   name: z.string().min(1, 'Le nom de la catégorie est requis').min(2, 'Le nom doit contenir au moins 2 caractères'),
@@ -46,66 +46,38 @@ function MenuCategoryFormPage() {
 
   useEffect(() => {
     const fetchData = async () => {
+      if (!eventId) {
+        setError('ID de l\'événement manquant.')
+        setLoading(false)
+        return
+      }
       try {
         const eventData = await eventsService.getEventById(eventId)
         setEvent(eventData)
 
         if (isEdit) {
           const categoryData = await menusService.getCategoryById(categoryId)
-          reset({
-            name: categoryData.name || '',
-          })
+          if (categoryData) {
+            reset({
+              name: categoryData.name,
+            })
+          }
         }
-        } catch (err) {
-          console.error('Error fetching data:', err)
-          const errorMsg = 'Erreur lors du chargement des données'
-          setError(errorMsg)
-          toast.error(errorMsg)
-        } finally {
+      } catch (err) {
+        console.error('Error fetching data:', err)
+        setError('Erreur lors du chargement des données')
+      } finally {
         setLoading(false)
       }
     }
 
-    if (eventId) {
-      fetchData()
-    }
-  }, [eventId, categoryId, isEdit, reset])
+    fetchData()
+  }, [eventId, categoryId, isEdit])
 
   const onSubmit = async (data) => {
-    console.log("User ", user, "User Role ", userRole)
-    // if (!isOrganizer && !isSuperAdmin) {
-    //   const errorMsg = 'Vous n\'avez pas les permissions nécessaires à cela'
-    //   setError(errorMsg)
-    //   toast.error(errorMsg)
-    //   return
-    // }
-
-    setSaving(true)
-    setError(null)
-
-    try {
-      const categoryData = {
-        event_id: eventId,
-        name: data.name.trim(),
-      }
-
-      if (isEdit) {
-        await menusService.updateCategory(categoryId, categoryData)
-        toast.success('Catégorie modifiée avec succès')
-      } else {
-        await menusService.createCategory(categoryData)
-        toast.success('Catégorie créée avec succès')
-      }
-
-      navigate(`/events/${eventId}/menus`)
-    } catch (err) {
-      console.error('Error saving category:', err)
-      const errorMsg = err.message || 'Erreur lors de la sauvegarde'
-      setError(errorMsg)
-      toast.error(errorMsg)
-    } finally {
-      setSaving(false)
-    }
+    // Les catégories sont maintenant fixes, on ne peut plus les créer/modifier
+    toast.error('Les catégories de menu sont maintenant fixes et ne peuvent plus être créées ou modifiées.')
+    navigate(`/events/${eventId}/menus`)
   }
 
   if (loading) {
@@ -129,7 +101,7 @@ function MenuCategoryFormPage() {
           </Link>
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
-              {isEdit ? 'Modifier la Catégorie' : 'Nouvelle Catégorie'}
+              Gestion des Catégories
             </h1>
             {event && (
               <p className="text-gray-600 mt-1">{event.title}</p>
@@ -137,54 +109,40 @@ function MenuCategoryFormPage() {
           </div>
         </div>
 
-        {/* Formulaire */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <Card>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              {error && (
-                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                  <p className="text-red-600 text-sm">{error}</p>
-                </div>
-              )}
-
-              {/* Nom de la catégorie */}
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom de la catégorie <span className="text-red-500">*</span>
-                </label>
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder="Ex: Nourriture, Boissons, Desserts..."
-                  {...register('name')}
-                  error={errors.name?.message}
-                />
-                {errors.name && (
-                  <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-                )}
-                <p className="mt-1 text-sm text-gray-500">
-                  Exemples : Nourriture, Boissons, Desserts, Entrées, Plats principaux...
-                </p>
+        {/* Message d'information */}
+        <Card>
+          <div className="text-center py-8">
+            <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <FaInfo className="text-2xl text-amber-600" />
+            </div>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Catégories Fixes
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Les catégories de menu sont maintenant prédéfinies et fixes. 
+              Vous n'avez plus besoin de les gérer manuellement.
+            </p>
+            <div className="bg-gray-50 rounded-lg p-4">
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                Catégories disponibles :
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                {menusService.getFixedCategories().map((category) => (
+                  <div key={category.id} className="text-center p-3 bg-white rounded border">
+                    <p className="font-medium text-gray-900">{category.name}</p>
+                  </div>
+                ))}
               </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t">
-                <Link to={`/events/${eventId}/menus`}>
-                  <Button type="button" variant="outline">
-                    Annuler
-                  </Button>
-                </Link>
-                <Button type="submit" variant="primary" disabled={saving}>
-                  <FaSave className="mr-2" />
-                  {saving ? 'Enregistrement...' : isEdit ? 'Modifier' : 'Créer'}
+            </div>
+            <div className="mt-6">
+              <Link to={`/events/${eventId}/menus`}>
+                <Button variant="primary" className="w-full">
+                  Retour à la gestion des menus
                 </Button>
-              </div>
-            </form>
-          </Card>
-        </motion.div>
+              </Link>
+            </div>
+          </div>
+        </Card>
       </div>
     </DashboardLayout>
   )
