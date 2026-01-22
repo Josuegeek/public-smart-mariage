@@ -943,72 +943,108 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
                 {/* Choix de menus */}
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Choix de Menus</h3>
-                  {getGuestMenuChoices(selectedGuest).length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
-                      <FaUtensils className="text-4xl mx-auto mb-2 opacity-50" />
-                      <p>Aucun choix de menu pour cet invité</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {getGuestMenuChoices(selectedGuest).map((choice) => {
-                        const IconComponent = getCategoryIcon(choice.categoryName)
-                        return (
-                          <div
-                            key={choice.id}
-                            className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
-                          >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
+                  {(() => {
+                    const choices = getGuestMenuChoices(selectedGuest)
+                    if (choices.length === 0) {
+                      return (
+                        <div className="text-center py-8 text-gray-500">
+                          <FaUtensils className="text-4xl mx-auto mb-2 opacity-50" />
+                          <p>Aucun choix de menu pour cet invité</p>
+                        </div>
+                      )
+                    }
+
+                    // Grouper les choix par catégorie
+                    const choicesByCategory = {}
+                    choices.forEach(choice => {
+                      if (!choicesByCategory[choice.categoryName]) {
+                        choicesByCategory[choice.categoryName] = []
+                      }
+                      choicesByCategory[choice.categoryName].push(choice)
+                    })
+
+                    const guestStats = getGuestServiceStats(selectedGuest)
+
+                    return (
+                      <div className="space-y-4">
+                        {Object.entries(choicesByCategory).map(([categoryName, categoryChoices]) => {
+                          const IconComponent = getCategoryIcon(categoryName)
+                          const isBuffet = categoryName.toLowerCase().includes('buffet')
+                          
+                          return (
+                            <div key={categoryName} className="border border-gray-200 rounded-lg p-4">
+                              <div className="flex items-center gap-2 mb-3">
                                 <IconComponent className="text-primary-600 text-xl" />
-                                <div>
-                                  <h4 className="font-semibold text-gray-900">{choice.menuName}</h4>
-                                  <p className="text-sm text-gray-500">{choice.categoryName}</p>
-                                </div>
+                                <h4 className="font-semibold text-gray-900">{categoryName}</h4>
                               </div>
-                              <div className="text-right">
-                                {choice.served ? (
-                                  <div className="text-green-600">
-                                    <FaCheckCircle className="text-sm" />
-                                    <p className="text-xs mt-1">Servi</p>
-                                    {choice.servedAt && (
-                                      <p className="text-xs text-gray-400">
-                                        {format(new Date(choice.servedAt), 'HH:mm', { locale: fr })}
-                                      </p>
+                              
+                              {isBuffet ? (
+                                // Afficher les éléments buffet séparés par des virgules
+                                <div className="space-y-2">
+                                  <p className="text-gray-700">
+                                    {categoryChoices.map(choice => choice.menuName).join(', ')}
+                                  </p>
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <FaMeal className="text-amber-500" />
+                                    <span className="text-gray-600">Buffet: {guestStats.buffet}</span>
+                                    {guestStats.buffet > 0 && (
+                                      <span className="text-amber-600 font-medium">
+                                        ({guestStats.buffetServed} servi{guestStats.buffetServed > 1 ? 's' : ''})
+                                      </span>
                                     )}
                                   </div>
-                                ) : (
-                                  <div className="text-gray-400">
-                                    <FaTimesCircle className="text-sm" />
-                                    <p className="text-xs mt-1">En attente</p>
-                                  </div>
-                                )}
-                              </div>
+                                </div>
+                              ) : (
+                                // Afficher les autres catégories normalement
+                                <div className="space-y-2">
+                                  {categoryChoices.map((choice) => (
+                                    <div key={choice.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                                      <div className="flex items-center gap-3">
+                                        <div>
+                                          <h5 className="font-medium text-gray-900">{choice.menuName}</h5>
+                                        </div>
+                                      </div>
+                                      <div className="text-right">
+                                        {choice.served ? (
+                                          <div className="text-green-600">
+                                            <FaCheckCircle className="text-sm" />
+                                            <p className="text-xs mt-1">Servi</p>
+                                            {choice.servedAt && (
+                                              <p className="text-xs text-gray-400">
+                                                {format(new Date(choice.servedAt), 'HH:mm', { locale: fr })}
+                                              </p>
+                                            )}
+                                          </div>
+                                        ) : (
+                                          <div className="text-gray-400">
+                                            <FaTimesCircle className="text-sm" />
+                                            <p className="text-xs mt-1">En attente</p>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ))}
+                                  
+                                  {/* Statistiques pour les boissons */}
+                                  {categoryName.toLowerCase().includes('boisson') && (
+                                    <div className="flex items-center gap-2 text-xs mt-2">
+                                      <FaWineBottle className="text-blue-500" />
+                                      <span className="text-gray-600">Boisson: {guestStats.boisson}</span>
+                                      {guestStats.boisson > 0 && (
+                                        <span className="text-blue-600 font-medium">
+                                          ({guestStats.boissonServed} servi{guestStats.boissonServed > 1 ? 's' : ''})
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2 text-xs">
-                                <FaWineBottle className="text-blue-500" />
-                                <span className="text-gray-600">Boisson: {guestStats.boisson}</span>
-                                {guestStats.boisson > 0 && (
-                                  <span className="text-blue-600 font-medium">
-                                    ({guestStats.boissonServed} servi{guestStats.boissonServed > 1 ? 's' : ''})
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-2 text-xs">
-                                <FaMeal className="text-amber-500" />
-                                <span className="text-gray-600">Buffet: {guestStats.buffet}</span>
-                                {guestStats.buffet > 0 && (
-                                  <span className="text-amber-600 font-medium">
-                                    ({guestStats.buffetServed} servi{guestStats.buffetServed > 1 ? 's' : ''})
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
+                          )
+                        })}
+                      </div>
+                    )
+                  })()}
                 </div>
               </div>
             </motion.div>
