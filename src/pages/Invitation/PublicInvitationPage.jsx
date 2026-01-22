@@ -19,10 +19,13 @@ import {
   FaWineGlass,
   FaUserCheck,
   FaEnvelope,
+  FaSearch,
+  FaTimes,
 } from 'react-icons/fa'
 
-// Importer Google Fonts
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet" />
+// Importer les polices personnalisées
+import greatvibesFont from '../../assets/fonts/greatvibes.woff2'
+import alexBrushFont from '../../assets/fonts/alexbrush.woff2'
 
 function PublicInvitationPage() {
   const { token } = useParams()
@@ -36,6 +39,25 @@ function PublicInvitationPage() {
   const [confirming, setConfirming] = useState(false)
   const [confirmationSuccess, setConfirmationSuccess] = useState(false)
   const [currentLoadingText, setCurrentLoadingText] = useState(0)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [otherChoices, setOtherChoices] = useState({}) // Pour stocker les choix "autres"
+
+  // Styles pour les polices personnalisées
+  const fontStyles = `
+    @font-face {
+      font-family: 'GreatVibes';
+      src: url(${greatvibesFont}) format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+    
+    @font-face {
+      font-family: 'AlexBrush';
+      src: url(${alexBrushFont}) format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+  `
 
   const loadingTexts = [
     "Chargement de votre invitation intelligente 😊..",
@@ -242,8 +264,35 @@ function PublicInvitationPage() {
     menusByCategory[categoryName].push(menu)
   })
 
+  // Filtrer les menus selon le terme de recherche
+  const filteredMenusByCategory = {}
+  Object.keys(menusByCategory).forEach(categoryName => {
+    const filteredMenus = menusByCategory[categoryName].filter(menu => {
+      if (!searchTerm) return true
+      const lowerSearchTerm = searchTerm.toLowerCase()
+      return menu.name.toLowerCase().includes(lowerSearchTerm)
+    })
+    if (filteredMenus.length > 0) {
+      filteredMenusByCategory[categoryName] = filteredMenus
+    }
+  })
+
+  // Gérer les choix "autres"
+  const handleOtherChoice = (categoryId, value) => {
+    setOtherChoices(prev => ({
+      ...prev,
+      [categoryId]: value
+    }))
+  }
+
+  // Vérifier si une catégorie a un choix "autres"
+  const hasOtherChoice = (categoryId) => {
+    return otherChoices[categoryId] && otherChoices[categoryId].trim() !== ''
+  }
+
   return (
-    <div className="min-h-screen relative" style={{ fontFamily: "'Playfair Display', serif" }}>
+    <div className="min-h-screen relative">
+      <style>{fontStyles}</style>
       {/* Background flouté */}
       <div className="fixed inset-0 z-0">
         {event?.room_image && (
@@ -269,10 +318,10 @@ function PublicInvitationPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
                 <div className="container mx-auto px-4 pb-8 text-white">
-                  <h1 className="text-4xl md:text-5xl font-bold mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>
+                  <h1 className="text-4xl md:text-5xl font-bold mb-2" style={{ fontFamily: "'AlexBrush', cursive" }}>
                     {event.groom_name} & {event.bride_name}
                   </h1>
-                  <p className="text-xl">{event.title}</p>
+                  <p className="text-xl" style={{ fontFamily: "'AlexBrush', cursive" }}>{event.title}</p>
                 </div>
               </div>
             </div>
@@ -282,11 +331,11 @@ function PublicInvitationPage() {
         <div className="container mx-auto px-4 py-12 max-w-4xl">
           {/* Confirmation de présence */}
           {invitation?.guest && (
-            <Card className="mb-8">
+            <Card className="mb-8 bg-white/70 backdrop-blur-md">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>Confirmez votre présence</h2>
-                  <p className="text-gray-600" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                  <h2 className="text-xl font-bold text-gray-900 mb-2" style={{ fontFamily: "'GreatVibes', cursive" }}>Confirmez votre présence</h2>
+                  <p className="text-gray-900" style={{ fontFamily: "'GreatVibes', cursive" }}>
                     {invitation.guest.confirmed
                       ? '✅ Vous avez confirmé votre présence. Nous avons hâte de vous voir !'
                       : 'Merci de confirmer votre présence pour nous aider à mieux organiser l\'événement.'}
@@ -318,7 +367,7 @@ function PublicInvitationPage() {
           {/* Message de bienvenue */}
           {event?.welcome_message && (
             <Card className="mb-8 bg-white/70 backdrop-blur-sm">
-              <p className="text-lg text-gray-700 whitespace-pre-line text-center">
+              <p className="text-lg text-gray-900 whitespace-pre-line text-center" style={{ fontFamily: "'GreatVibes', cursive" }}>
                 {event.welcome_message}
               </p>
             </Card>
@@ -326,24 +375,24 @@ function PublicInvitationPage() {
 
           {/* Informations événement */}
           <Card className="mb-8 bg-white/70 backdrop-blur-sm">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Informations</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6" style={{ fontFamily: "cursive" }}>Informations</h2>
             <div className="space-y-4">
-              <div className="flex items-start gap-3">
+              {/* <div className="flex items-start gap-3">
                 <FaCalendarAlt className="text-primary-600 mt-1" />
                 <div>
-                  <p className="text-sm text-gray-600">Date et heure</p>
-                  <p className="text-lg font-semibold text-gray-900">
+                  <p className="text-sm text-gray-600" style={{ fontFamily: "cursive" }}>Date et heure</p>
+                  <p className="text-lg font-semibold text-gray-900" style={{ fontFamily: "cursive" }}>
                     {format(new Date(event.event_date), 'PPP à HH:mm', { locale: fr })}
                   </p>
                 </div>
-              </div>
+              </div> */}
 
               {event.start_at && (
                 <div className="flex items-start gap-3">
                   <FaCalendarAlt className="text-primary-600 mt-1" />
                   <div>
-                    <p className="text-sm text-gray-600">Début de l'événement</p>
-                    <p className="text-lg font-semibold text-gray-900">
+                    <p className="text-sm text-gray-800" style={{ fontFamily: "'GreatVibes', cursive" }}>Début de l'événement</p>
+                    <p className="text-lg font-semibold text-gray-900" style={{ fontFamily: "cursive" }}>
                       {(() => {
                         // Combiner la date de l'événement avec l'heure de début
                         const eventDate = new Date(event.event_date)
@@ -361,8 +410,8 @@ function PublicInvitationPage() {
                 <div className="flex items-start gap-3">
                   <FaCalendarAlt className="text-primary-600 mt-1" />
                   <div>
-                    <p className="text-sm text-gray-600">Fin de l'événement</p>
-                    <p className="text-lg font-semibold text-gray-900">
+                    <p className="text-sm text-gray-800" style={{ fontFamily: "'GreatVibes', cursive" }}>Fin de l'événement</p>
+                    <p className="text-lg font-semibold text-gray-900" style={{ fontFamily: "cursive" }}>
                       {(() => {
                         // Combiner la date de l'événement avec l'heure de fin
                         const eventDate = new Date(event.event_date)
@@ -380,8 +429,8 @@ function PublicInvitationPage() {
                 <div className="flex items-start gap-3">
                   <FaMapMarkerAlt className="text-primary-600 mt-1" />
                   <div>
-                    <p className="text-sm text-gray-600">Lieu</p>
-                    <p className="text-lg font-semibold text-gray-900">{event.location}</p>
+                    <p className="text-sm text-gray-600" style={{ fontFamily: "'GreatVibes', cursive" }}>Lieu</p>
+                    <p className="text-lg font-semibold text-gray-900" style={{ fontFamily: "cursive" }}>{event.location}</p>
                   </div>
                 </div>
               )}
@@ -390,8 +439,8 @@ function PublicInvitationPage() {
                 <div className="flex items-start gap-3">
                   <FaUtensils className="text-primary-600 mt-1" />
                   <div>
-                    <p className="text-sm text-gray-600">Votre table</p>
-                    <p className="text-lg font-semibold text-gray-900">{guest.table.name}</p>
+                    <p className="text-sm text-gray-800" style={{ fontFamily: "'GreatVibes', cursive" }}>Votre table</p>
+                    <p className="text-lg font-semibold text-gray-900" style={{ fontFamily: "cursive" }}>{guest.table.name}</p>
                   </div>
                 </div>
               )}
@@ -401,16 +450,41 @@ function PublicInvitationPage() {
           {/* Programme */}
           {event?.program && (
             <Card className="mb-8 bg-white/70 backdrop-blur-sm">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Programme</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "'GreatVibes', cursive" }}>Programme</h2>
               <div className="prose max-w-none">
-                <p className="text-gray-700 whitespace-pre-line">{event.program}</p>
+                <p className="text-gray-700 whitespace-pre-line" style={{ fontFamily: "cursive" }}>{event.program}</p>
               </div>
             </Card>
           )}
 
           {/* Sélection des menus */}
           <Card className="mb-8 bg-white/70 backdrop-blur-sm">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Choisissez vos menus</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6" style={{ fontFamily: "'GreatVibes', cursive" }}>Choisissez vos menus</h2>
+
+            {/* Barre de recherche */}
+            <div className="mb-6">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Rechercher un menu..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  style={{ fontFamily: "cursive" }}
+                />
+                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                  <FaSearch />
+                </div>
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    <FaTimes />
+                  </button>
+                )}
+              </div>
+            </div>
 
             {success && (
               <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-6">
@@ -418,12 +492,12 @@ function PublicInvitationPage() {
               </div>
             )}
 
-            {Object.keys(menusByCategory).length > 0 ? (
+            {Object.keys(filteredMenusByCategory).length > 0 ? (
               <>
                 <div className="space-y-6">
-                  {Object.entries(menusByCategory).map(([categoryName, categoryMenus]) => (
+                  {Object.entries(filteredMenusByCategory).map(([categoryName, categoryMenus]) => (
                     <div key={categoryName}>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2" style={{ fontFamily: "'GreatVibes', cursive" }}>
                         {categoryName.includes('Nourriture') || categoryName.includes('Plat') ? (
                           <FaUtensils className="text-primary-600" />
                         ) : (
@@ -449,12 +523,52 @@ function PublicInvitationPage() {
                               onChange={() => handleMenuToggle(menu.id)}
                               className="w-5 h-5 text-primary-600 rounded focus:ring-primary-500"
                             />
-                            <span className="flex-1 font-medium text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>{menu.name}</span>
+                            <span className="flex-1 font-medium text-gray-900" style={{ fontFamily: "cursive" }}>{menu.name}</span>
                             {selectedMenus[menu.id] && (
                               <FaCheckCircle className="text-primary-600" />
                             )}
                           </label>
                         ))}
+                        
+                        {/* Option "Autres" */}
+                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="checkbox"
+                              checked={hasOtherChoice(categoryName)}
+                              onChange={(e) => {
+                                if (!e.target.checked) {
+                                  handleOtherChoice(categoryName, '')
+                                }
+                              }}
+                              className="w-5 h-5 text-primary-600 rounded focus:ring-primary-500"
+                            />
+                            <div className="flex-1">
+                              <input
+                                type="text"
+                                placeholder="Autre (précisez)..."
+                                value={otherChoices[categoryName] || ''}
+                                onChange={(e) => {
+                                  handleOtherChoice(categoryName, e.target.value)
+                                  if (e.target.value.trim() !== '') {
+                                    setSelectedMenus(prev => ({
+                                      ...prev,
+                                      [`other-${categoryName}`]: true
+                                    }))
+                                  } else {
+                                    setSelectedMenus(prev => {
+                                      const newSelected = { ...prev }
+                                      delete newSelected[`other-${categoryName}`]
+                                      return newSelected
+                                    })
+                                  }
+                                }}
+                                className="w-full px-3 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                style={{ fontFamily: "cursive" }}
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -473,15 +587,18 @@ function PublicInvitationPage() {
                       <span>Enregistrement...</span>
                     </span>
                   ) : (
-                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>Enregistrer mes choix</span>
+                    <span style={{ fontFamily: "cursive" }}>Enregistrer mes choix</span>
                   )}
                 </Button>
               </>
             ) : (
               <div className="text-center py-8">
                 <FaUtensils className="text-4xl text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-600" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                  Aucun menu disponible pour le moment. Les menus seront ajoutés par l'organisateur.
+                <p className="text-gray-600" style={{ fontFamily: "'GreatVibes', cursive" }}>
+                  {searchTerm 
+                    ? 'Aucun menu trouvé pour votre recherche. Essayez avec un autre terme.' 
+                    : 'Aucun menu disponible pour le moment. Les menus seront ajoutés par l\'organisateur.'
+                  }
                 </p>
               </div>
             )}
@@ -489,8 +606,8 @@ function PublicInvitationPage() {
 
           {/* QR Code */}
           <Card className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "'Montserrat', sans-serif" }}>Votre QR Code</h2>
-            <p className="text-gray-600 mb-6" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "'GreatVibes', cursive" }}>Votre QR Code</h2>
+            <p className="text-gray-600 mb-6" style={{ fontFamily: "'GreatVibes', cursive" }}>
               Présentez ce code à l'entrée de l'événement
             </p>
             <div className="flex justify-center mb-4">
@@ -500,7 +617,7 @@ function PublicInvitationPage() {
                 level="H"
               />
             </div>
-            <p className="text-sm text-gray-500" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+            <p className="text-sm text-gray-500" style={{ fontFamily: "cursive" }}>
               {guest.full_name}
             </p>
           </Card>
