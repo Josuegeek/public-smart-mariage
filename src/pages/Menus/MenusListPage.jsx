@@ -26,6 +26,8 @@ import {
   FaUsers,
   FaTable,
   FaPhone,
+  FaWineBottle,
+  FaUtensils as FaMeal,
 } from 'react-icons/fa'
 
 const categorySchema = z.object({
@@ -36,13 +38,23 @@ function MenusListPage() {
   const { eventId } = useParams()
   const navigate = useNavigate()
   const { userRole } = useAuth()
+
+  // Fonction pour obtenir l'icône appropriée selon la catégorie
+  const getCategoryIcon = (categoryName) => {
+    switch (categoryName?.toLowerCase()) {
+      case 'boisson':
+        return FaWineBottle
+      case 'buffet':
+        return FaMeal
+      default:
+        return FaList
+    }
+  }
   const [categories, setCategories] = useState([])
   const [menusByCategory, setMenusByCategory] = useState({})
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [showCategoryModal, setShowCategoryModal] = useState(false)
-  const [savingCategory, setSavingCategory] = useState(false)
   const [showMenuModal, setShowMenuModal] = useState(false)
   const [editingMenu, setEditingMenu] = useState(null)
   const [selectedCategoryForMenu, setSelectedCategoryForMenu] = useState(null)
@@ -52,18 +64,6 @@ function MenusListPage() {
   const [selectedMenu, setSelectedMenu] = useState(null)
   const [menuGuests, setMenuGuests] = useState([])
   const [loadingGuests, setLoadingGuests] = useState(false)
-
-  const {
-    register: registerCategory,
-    handleSubmit: handleSubmitCategory,
-    formState: { errors: categoryErrors },
-    reset: resetCategory,
-  } = useForm({
-    resolver: zodResolver(categorySchema),
-    defaultValues: {
-      name: '',
-    },
-  })
 
   const menuSchema = z.object({
     name: z.string().min(1, 'Le nom du menu est requis').min(2, 'Le nom doit contenir au moins 2 caractères'),
@@ -98,12 +98,15 @@ function MenusListPage() {
         menusService.getAllCategories(),
         eventsService.getEventById(eventId),
       ])
-      setCategories(categoriesData || [])
+
+      // S'assurer qu'on a toujours des catégories
+      const categories = categoriesData && categoriesData.length > 0 ? categoriesData : menusService.getFixedCategories()
+      setCategories(categories)
       setEvent(eventData)
 
       const menusMap = {}
       const countsMap = {}
-      for (const category of categoriesData || []) {
+      for (const category of categories) {
         const menus = await menusService.getMenusByCategory(category.id)
         menusMap[category.id] = menus || []
 
@@ -128,23 +131,6 @@ function MenusListPage() {
       fetchAllData()
     }
   }, [eventId])
-
-  const handleDeleteCategory = async (categoryId) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ? Tous les menus associés seront également supprimés.')) {
-      return
-    }
-
-    try {
-      await menusService.deleteCategory(categoryId)
-      setCategories(categories.filter(c => c.id !== categoryId))
-      const newMenusMap = { ...menusByCategory }
-      delete newMenusMap[categoryId]
-      setMenusByCategory(newMenusMap)
-    } catch (err) {
-      console.error('Error deleting category:', err)
-      alert('Erreur lors de la suppression. Cette catégorie ne peut peut-être pas être supprimée car elle est utilisée.')
-    }
-  }
 
   const handleDeleteMenu = async (menuId, categoryId) => {
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce menu ?')) {
@@ -175,35 +161,6 @@ function MenusListPage() {
     } catch (err) {
       console.error('Error updating menu:', err)
       alert('Erreur lors de la mise à jour')
-    }
-  }
-
-  const handleCreateCategory = async (data) => {
-    if (!isOrganizer && !isSuperAdmin) {
-      alert('Vous n\'avez pas les permissions nécessaires')
-      return
-    }
-
-    setSavingCategory(true)
-    try {
-      const categoryData = {
-        event_id: eventId,
-        name: data.name.trim(),
-      }
-
-      const newCategory = await menusService.createCategory(categoryData)
-      setCategories([...categories, newCategory])
-      setMenusByCategory({
-        ...menusByCategory,
-        [newCategory.id]: [],
-      })
-      setShowCategoryModal(false)
-      resetCategory()
-    } catch (err) {
-      console.error('Error creating category:', err)
-      alert('Erreur lors de la création de la catégorie')
-    } finally {
-      setSavingCategory(false)
     }
   }
 
@@ -239,13 +196,6 @@ function MenusListPage() {
   const handleCreateOrUpdateMenu = async (data) => {
     if (!isOrganizer && !isSuperAdmin) {
       alert('Vous n\'avez pas les permissions nécessaires')
-      return
-    }
-
-    if (categories.length === 0) {
-      alert('Vous devez d\'abord créer une catégorie avant d\'ajouter un menu')
-      setShowMenuModal(false)
-      setShowCategoryModal(true)
       return
     }
 
@@ -341,7 +291,7 @@ function MenusListPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 p-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -360,14 +310,7 @@ function MenusListPage() {
           </div>
           {(isOrganizer || isSuperAdmin) && (
             <div className="flex gap-3">
-              <Button 
-                variant="outline"
-                onClick={() => setShowCategoryModal(true)}
-              >
-                <FaList className="mr-2" />
-                Nouvelle Catégorie
-              </Button>
-              <Button 
+              <Button
                 variant="primary"
                 onClick={() => handleOpenMenuModal()}
               >
@@ -383,7 +326,7 @@ function MenusListPage() {
           <Card>
             <div className="flex items-center gap-3">
               <div className="p-3 bg-primary-100 rounded-lg">
-                <FaList className="text-primary-600 text-xl" />
+                <FaWineBottle className="text-primary-600 text-xl" />
               </div>
               <div>
                 <p className="text-sm text-gray-600">Total Catégories</p>
@@ -419,24 +362,13 @@ function MenusListPage() {
         {categories.length === 0 ? (
           <Card>
             <div className="text-center py-12">
-              <FaUtensils className="text-6xl text-gray-300 mx-auto mb-4" />
+              <FaWineBottle className="text-6xl text-gray-300 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Aucune catégorie créée
+                Aucune catégorie disponible
               </h3>
               <p className="text-gray-600 mb-6">
-                Commencez par créer une catégorie (ex: Nourriture, Boissons) puis ajoutez des menus.
+                Les catégories de menus n'ont pas été initialisées. Veuillez contacter l'administrateur.
               </p>
-              {(isOrganizer || isSuperAdmin) && (
-                <div className="flex gap-3 justify-center">
-                  <Button 
-                    variant="primary"
-                    onClick={() => setShowCategoryModal(true)}
-                  >
-                    <FaList className="mr-2" />
-                    Créer une Catégorie
-                  </Button>
-                </div>
-              )}
             </div>
           </Card>
         ) : (
@@ -454,7 +386,10 @@ function MenusListPage() {
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-primary-100 rounded-lg">
-                          <FaList className="text-primary-600" />
+                          {(() => {
+                            const IconComponent = getCategoryIcon(category.name)
+                            return <IconComponent className="text-primary-600" />
+                          })()}
                         </div>
                         <div>
                           <h3 className="text-xl font-bold text-gray-900">{category.name}</h3>
@@ -463,21 +398,6 @@ function MenusListPage() {
                           </p>
                         </div>
                       </div>
-                      {(isOrganizer || isSuperAdmin) && (
-                        <div className="flex gap-2">
-                          <Link to={`/events/${eventId}/menus/categories/${category.id}/edit`}>
-                            <button className="p-2 text-gray-600 hover:text-primary-600 transition-colors">
-                              <FaEdit />
-                            </button>
-                          </Link>
-                          <button
-                            onClick={() => handleDeleteCategory(category.id)}
-                            className="p-2 text-gray-600 hover:text-red-600 transition-colors"
-                          >
-                            <FaTrash />
-                          </button>
-                        </div>
-                      )}
                     </div>
 
                     {/* Liste des menus de la catégorie */}
@@ -485,8 +405,8 @@ function MenusListPage() {
                       <div className="text-center py-6 border-t border-gray-200">
                         <p className="text-gray-500 text-sm mb-3">Aucun menu dans cette catégorie</p>
                         {(isOrganizer || isSuperAdmin) && (
-                          <Button 
-                            variant="outline" 
+                          <Button
+                            variant="outline"
                             size="sm"
                             onClick={() => handleOpenMenuModal(category.id)}
                             className="w-full mt-2"
@@ -504,7 +424,12 @@ function MenusListPage() {
                             className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                           >
                             <div className="flex items-center gap-3 flex-1">
-                              <FaUtensils className="text-gray-400" />
+                              {
+                                (() => {
+                                  const IconComponent = getCategoryIcon(category.name)
+                                  return <IconComponent className="text-primary-600" />
+                                })()
+                              }
                               <div className="flex-1">
                                 <p className="font-medium text-gray-900">{menu.name}</p>
                                 <div className="flex items-center gap-3 mt-1">
@@ -532,11 +457,10 @@ function MenusListPage() {
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => handleToggleMenuActive(menu.id, category.id, menu.is_active)}
-                                  className={`p-2 rounded transition-colors ${
-                                    menu.is_active
+                                  className={`p-2 rounded transition-colors ${menu.is_active
                                       ? 'text-green-600 hover:bg-green-50'
                                       : 'text-gray-400 hover:bg-gray-100'
-                                  }`}
+                                    }`}
                                   title={menu.is_active ? 'Désactiver' : 'Activer'}
                                 >
                                   {menu.is_active ? <FaCheckCircle /> : <FaTimesCircle />}
@@ -558,8 +482,8 @@ function MenusListPage() {
                           </div>
                         ))}
                         {(isOrganizer || isSuperAdmin) && (
-                          <Button 
-                            variant="outline" 
+                          <Button
+                            variant="outline"
                             size="sm"
                             onClick={() => handleOpenMenuModal(category.id)}
                             className="w-full mt-2"
@@ -576,81 +500,6 @@ function MenusListPage() {
             })}
           </div>
         )}
-
-        {/* Modal de création/édition de catégorie */}
-        <AnimatePresence>
-          {showCategoryModal && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
-                onClick={() => {
-                  setShowCategoryModal(false)
-                  resetCategory()
-                }}
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  className="bg-white rounded-lg p-6 max-w-md w-full"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold text-gray-900">Nouvelle Catégorie</h2>
-                    <button
-                      onClick={() => {
-                        setShowCategoryModal(false)
-                        resetCategory()
-                      }}
-                      className="text-gray-400 hover:text-gray-600 transition-colors"
-                    >
-                      <FaTimes className="text-xl" />
-                    </button>
-                  </div>
-
-                  <form onSubmit={handleSubmitCategory(handleCreateCategory)} className="space-y-4">
-                    <div>
-                      <label htmlFor="category-name" className="block text-sm font-medium text-gray-700 mb-2">
-                        Nom de la catégorie <span className="text-red-500">*</span>
-                      </label>
-                      <Input
-                        id="category-name"
-                        name="name"
-                        type="text"
-                        placeholder="Ex: Nourriture, Boissons, Desserts..."
-                        {...registerCategory('name')}
-                        error={categoryErrors.name?.message}
-                      />
-                      {categoryErrors.name && (
-                        <p className="mt-1 text-sm text-red-600">{categoryErrors.name.message}</p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-end gap-3 pt-4 border-t">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          setShowCategoryModal(false)
-                          resetCategory()
-                        }}
-                      >
-                        Annuler
-                      </Button>
-                      <Button type="submit" variant="primary" disabled={savingCategory}>
-                        <FaSave className="mr-2" />
-                        {savingCategory ? 'Création...' : 'Créer'}
-                      </Button>
-                    </div>
-                  </form>
-                </motion.div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
 
         {/* Modal de création/édition de menu */}
         <AnimatePresence>

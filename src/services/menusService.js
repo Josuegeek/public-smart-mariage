@@ -105,6 +105,12 @@ export const menusService = {
       .order('name')
 
     if (error) throw error
+    console.log("Data", data)
+    // Si aucune catégorie n'existe, retourner les catégories fixes
+    if (!data || data.length === 0) {
+      return menusService.getFixedCategories()
+    }
+    
     return data
   },
 
@@ -297,32 +303,12 @@ export const menusService = {
    */
   getFixedCategories: () => [
     {
-      id: '550e8400-e29b-41d4-a716-446655440000',
-      name: 'Entrée'
-    },
-    {
-      id: '550e8400-e29b-41d4-a716-446655440001',
-      name: 'Plat principal'
-    },
-    {
-      id: '550e8400-e29b-41d4-a716-446655440002',
-      name: 'Dessert'
-    },
-    {
-      id: '550e8400-e29b-41d4-a716-446655440003',
+      id: '359c4b50-9bf3-4ce6-92b3-a858f85c047b',
       name: 'Boisson'
     },
     {
-      id: '550e8400-e29b-41d4-a716-446655440004',
-      name: 'Apéritif'
-    },
-    {
-      id: '550e8400-e29b-41d4-a716-446655440005',
-      name: 'Vin'
-    },
-    {
-      id: '550e8400-e29b-41d4-a716-446655440006',
-      name: 'Cocktail'
+      id: '8d4000ba-c054-4774-ad7c-10264a725536',
+      name: 'Buffet'
     }
   ]
 }

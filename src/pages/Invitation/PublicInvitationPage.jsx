@@ -21,6 +21,9 @@ import {
   FaEnvelope,
 } from 'react-icons/fa'
 
+// Importer Google Fonts
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
 function PublicInvitationPage() {
   const { token } = useParams()
   const [invitation, setInvitation] = useState(null)
@@ -68,7 +71,7 @@ function PublicInvitationPage() {
             .from('menu_choices')
             .select('*')
             .eq('guest_id', data.guest.id)
-          
+
           if (choicesError) {
             console.error('Error fetching menu choices:', choicesError)
           }
@@ -172,7 +175,7 @@ function PublicInvitationPage() {
           <motion.div
             initial={{ scale: 0.8 }}
             animate={{ scale: 1 }}
-            transition={{ 
+            transition={{
               duration: 0.5,
               repeat: Infinity,
               repeatType: "reverse",
@@ -182,7 +185,7 @@ function PublicInvitationPage() {
           >
             <FaEnvelope className="text-6xl text-white" />
           </motion.div>
-          
+
           {/* Texte de chargement */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -205,7 +208,7 @@ function PublicInvitationPage() {
               </AnimatePresence>
             </div>
           </motion.div>
-          
+
           {/* Spinner */}
           <Loading size="lg" />
         </motion.div>
@@ -240,251 +243,268 @@ function PublicInvitationPage() {
   })
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-amber-50">
-      {/* Hero Section avec image */}
-      {event?.couple_image && (
-        <div className="relative h-96 overflow-hidden">
+    <div className="min-h-screen relative" style={{ fontFamily: "'Playfair Display', serif" }}>
+      {/* Background flouté */}
+      <div className="fixed inset-0 z-0">
+        {event?.room_image && (
           <img
-            src={event.couple_image}
+            src={event.room_image}
             alt={`${event.groom_name} & ${event.bride_name}`}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
-            <div className="container mx-auto px-4 pb-8 text-white">
-              <h1 className="text-4xl md:text-5xl font-bold mb-2">
-                {event.groom_name} & {event.bride_name}
-              </h1>
-              <p className="text-xl">{event.title}</p>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+      </div>
 
-      <div className="container mx-auto px-4 py-12 max-w-4xl">
-        {/* Confirmation de présence */}
-        {invitation?.guest && (
-          <Card className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">Confirmez votre présence</h2>
-                <p className="text-gray-600">
-                  {invitation.guest.confirmed
-                    ? '✅ Vous avez confirmé votre présence. Nous avons hâte de vous voir !'
-                    : 'Merci de confirmer votre présence pour nous aider à mieux organiser l\'événement.'}
-                </p>
+      {/* Contenu */}
+      <div className="relative z-10">
+        <div className="bg-gradient-to-br from-blue-50 via-white to-amber-50 shadow-md">
+          {/* Hero Section avec image */}
+          {event?.couple_image && (
+            <div className="relative h-96 overflow-hidden">
+              <img
+                src={event.couple_image}
+                alt={`${event.groom_name} & ${event.bride_name}`}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+                <div className="container mx-auto px-4 pb-8 text-white">
+                  <h1 className="text-4xl md:text-5xl font-bold mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>
+                    {event.groom_name} & {event.bride_name}
+                  </h1>
+                  <p className="text-xl">{event.title}</p>
+                </div>
               </div>
-              {!invitation.guest.confirmed && (
-                <Button
-                  variant="primary"
-                  onClick={handleConfirmPresence}
-                  disabled={confirming}
+            </div>
+          )}
+        </div>
+
+        <div className="container mx-auto px-4 py-12 max-w-4xl">
+          {/* Confirmation de présence */}
+          {invitation?.guest && (
+            <Card className="mb-8">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900 mb-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>Confirmez votre présence</h2>
+                  <p className="text-gray-600" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                    {invitation.guest.confirmed
+                      ? '✅ Vous avez confirmé votre présence. Nous avons hâte de vous voir !'
+                      : 'Merci de confirmer votre présence pour nous aider à mieux organiser l\'événement.'}
+                  </p>
+                </div>
+                {!invitation.guest.confirmed && (
+                  <Button
+                    variant="primary"
+                    onClick={handleConfirmPresence}
+                    disabled={confirming}
+                  >
+                    <FaUserCheck className="mr-2" />
+                    {confirming ? 'Confirmation...' : 'Confirmer ma présence'}
+                  </Button>
+                )}
+              </div>
+              {confirmationSuccess && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-800"
                 >
-                  <FaUserCheck className="mr-2" />
-                  {confirming ? 'Confirmation...' : 'Confirmer ma présence'}
-                </Button>
+                  ✅ Votre présence a été confirmée avec succès !
+                </motion.div>
+              )}
+            </Card>
+          )}
+
+          {/* Message de bienvenue */}
+          {event?.welcome_message && (
+            <Card className="mb-8 bg-white/70 backdrop-blur-sm">
+              <p className="text-lg text-gray-700 whitespace-pre-line text-center">
+                {event.welcome_message}
+              </p>
+            </Card>
+          )}
+
+          {/* Informations événement */}
+          <Card className="mb-8 bg-white/70 backdrop-blur-sm">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Informations</h2>
+            <div className="space-y-4">
+              <div className="flex items-start gap-3">
+                <FaCalendarAlt className="text-primary-600 mt-1" />
+                <div>
+                  <p className="text-sm text-gray-600">Date et heure</p>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {format(new Date(event.event_date), 'PPP à HH:mm', { locale: fr })}
+                  </p>
+                </div>
+              </div>
+
+              {event.start_at && (
+                <div className="flex items-start gap-3">
+                  <FaCalendarAlt className="text-primary-600 mt-1" />
+                  <div>
+                    <p className="text-sm text-gray-600">Début de l'événement</p>
+                    <p className="text-lg font-semibold text-gray-900">
+                      {(() => {
+                        // Combiner la date de l'événement avec l'heure de début
+                        const eventDate = new Date(event.event_date)
+                        const [hours, minutes] = event.start_at.split(':')
+                        const startDateTime = new Date(eventDate)
+                        startDateTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0)
+                        return format(startDateTime, 'PPP à HH:mm', { locale: fr })
+                      })()}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {event.end_at && (
+                <div className="flex items-start gap-3">
+                  <FaCalendarAlt className="text-primary-600 mt-1" />
+                  <div>
+                    <p className="text-sm text-gray-600">Fin de l'événement</p>
+                    <p className="text-lg font-semibold text-gray-900">
+                      {(() => {
+                        // Combiner la date de l'événement avec l'heure de fin
+                        const eventDate = new Date(event.event_date)
+                        const [hours, minutes] = event.end_at.split(':')
+                        const endDateTime = new Date(eventDate)
+                        endDateTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0)
+                        return format(endDateTime, 'PPP à HH:mm', { locale: fr })
+                      })()}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {event.location && (
+                <div className="flex items-start gap-3">
+                  <FaMapMarkerAlt className="text-primary-600 mt-1" />
+                  <div>
+                    <p className="text-sm text-gray-600">Lieu</p>
+                    <p className="text-lg font-semibold text-gray-900">{event.location}</p>
+                  </div>
+                </div>
+              )}
+
+              {guest?.table && (
+                <div className="flex items-start gap-3">
+                  <FaUtensils className="text-primary-600 mt-1" />
+                  <div>
+                    <p className="text-sm text-gray-600">Votre table</p>
+                    <p className="text-lg font-semibold text-gray-900">{guest.table.name}</p>
+                  </div>
+                </div>
               )}
             </div>
-            {confirmationSuccess && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-800"
-              >
-                ✅ Votre présence a été confirmée avec succès !
-              </motion.div>
-            )}
           </Card>
-        )}
 
-        {/* Message de bienvenue */}
-        {event?.welcome_message && (
-          <Card className="mb-8">
-            <p className="text-lg text-gray-700 whitespace-pre-line text-center">
-              {event.welcome_message}
-            </p>
-          </Card>
+          {/* Programme */}
+          {event?.program && (
+            <Card className="mb-8 bg-white/70 backdrop-blur-sm">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">Programme</h2>
+              <div className="prose max-w-none">
+                <p className="text-gray-700 whitespace-pre-line">{event.program}</p>
+              </div>
+            </Card>
           )}
 
-        {/* Informations événement */}
-        <Card className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Informations</h2>
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <FaCalendarAlt className="text-primary-600 mt-1" />
-              <div>
-                <p className="text-sm text-gray-600">Date et heure</p>
-                <p className="text-lg font-semibold text-gray-900">
-                  {format(new Date(event.event_date), 'PPP à HH:mm', { locale: fr })}
-                </p>
-              </div>
-            </div>
+          {/* Sélection des menus */}
+          <Card className="mb-8 bg-white/70 backdrop-blur-sm">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Choisissez vos menus</h2>
 
-            {event.start_at && (
-              <div className="flex items-start gap-3">
-                <FaCalendarAlt className="text-primary-600 mt-1" />
-                <div>
-                  <p className="text-sm text-gray-600">Début de l'événement</p>
-                  <p className="text-lg font-semibold text-gray-900">
-                    {(() => {
-                      // Combiner la date de l'événement avec l'heure de début
-                      const eventDate = new Date(event.event_date)
-                      const [hours, minutes] = event.start_at.split(':')
-                      const startDateTime = new Date(eventDate)
-                      startDateTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0)
-                      return format(startDateTime, 'PPP à HH:mm', { locale: fr })
-                    })()}
-                  </p>
-                </div>
+            {success && (
+              <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-6">
+                Vos choix ont été enregistrés avec succès !
               </div>
             )}
 
-            {event.end_at && (
-              <div className="flex items-start gap-3">
-                <FaCalendarAlt className="text-primary-600 mt-1" />
-                <div>
-                  <p className="text-sm text-gray-600">Fin de l'événement</p>
-                  <p className="text-lg font-semibold text-gray-900">
-                    {(() => {
-                      // Combiner la date de l'événement avec l'heure de fin
-                      const eventDate = new Date(event.event_date)
-                      const [hours, minutes] = event.end_at.split(':')
-                      const endDateTime = new Date(eventDate)
-                      endDateTime.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0)
-                      return format(endDateTime, 'PPP à HH:mm', { locale: fr })
-                    })()}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {event.location && (
-              <div className="flex items-start gap-3">
-                <FaMapMarkerAlt className="text-primary-600 mt-1" />
-                <div>
-                  <p className="text-sm text-gray-600">Lieu</p>
-                  <p className="text-lg font-semibold text-gray-900">{event.location}</p>
-                </div>
-              </div>
-            )}
-
-            {guest?.table && (
-              <div className="flex items-start gap-3">
-                <FaUtensils className="text-primary-600 mt-1" />
-                <div>
-                  <p className="text-sm text-gray-600">Votre table</p>
-                  <p className="text-lg font-semibold text-gray-900">{guest.table.name}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        {/* Programme */}
-        {event?.program && (
-          <Card className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Programme</h2>
-            <div className="prose max-w-none">
-              <p className="text-gray-700 whitespace-pre-line">{event.program}</p>
-            </div>
-          </Card>
-        )}
-
-        {/* Sélection des menus */}
-        <Card className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Choisissez vos menus</h2>
-          
-          {success && (
-            <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-6">
-              Vos choix ont été enregistrés avec succès !
-            </div>
-          )}
-
-          {Object.keys(menusByCategory).length > 0 ? (
-            <>
-              <div className="space-y-6">
-                {Object.entries(menusByCategory).map(([categoryName, categoryMenus]) => (
-                  <div key={categoryName}>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                      {categoryName.includes('Nourriture') || categoryName.includes('Plat') ? (
-                        <FaUtensils className="text-primary-600" />
-                      ) : (
-                        <FaWineGlass className="text-secondary-600" />
-                      )}
-                      {categoryName}
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {categoryMenus.map((menu) => (
-                        <label
-                          key={menu.id}
-                          className={`
+            {Object.keys(menusByCategory).length > 0 ? (
+              <>
+                <div className="space-y-6">
+                  {Object.entries(menusByCategory).map(([categoryName, categoryMenus]) => (
+                    <div key={categoryName}>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                        {categoryName.includes('Nourriture') || categoryName.includes('Plat') ? (
+                          <FaUtensils className="text-primary-600" />
+                        ) : (
+                          <FaWineGlass className="text-secondary-600" />
+                        )}
+                        {categoryName}
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {categoryMenus.map((menu) => (
+                          <label
+                            key={menu.id}
+                            className={`
                             flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all
                             ${selectedMenus[menu.id]
-                              ? 'border-primary-500 bg-primary-50'
-                              : 'border-gray-200 hover:border-primary-300'
-                            }
+                                ? 'border-primary-500 bg-primary-50'
+                                : 'border-gray-200 hover:border-primary-300'
+                              }
                           `}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selectedMenus[menu.id] || false}
-                            onChange={() => handleMenuToggle(menu.id)}
-                            className="w-5 h-5 text-primary-600 rounded focus:ring-primary-500"
-                          />
-                          <span className="flex-1 font-medium text-gray-900">{menu.name}</span>
-                          {selectedMenus[menu.id] && (
-                            <FaCheckCircle className="text-primary-600" />
-                          )}
-                        </label>
-                      ))}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selectedMenus[menu.id] || false}
+                              onChange={() => handleMenuToggle(menu.id)}
+                              className="w-5 h-5 text-primary-600 rounded focus:ring-primary-500"
+                            />
+                            <span className="flex-1 font-medium text-gray-900" style={{ fontFamily: "'Montserrat', sans-serif" }}>{menu.name}</span>
+                            {selectedMenus[menu.id] && (
+                              <FaCheckCircle className="text-primary-600" />
+                            )}
+                          </label>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+
+                <Button
+                  variant="primary"
+                  size="lg"
+                  onClick={handleSaveMenus}
+                  disabled={saving}
+                  className="mt-6 w-full"
+                >
+                  {saving ? (
+                    <span className="flex items-center justify-center gap-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                      <Loading size="sm" />
+                      <span>Enregistrement...</span>
+                    </span>
+                  ) : (
+                    <span style={{ fontFamily: "'Montserrat', sans-serif" }}>Enregistrer mes choix</span>
+                  )}
+                </Button>
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <FaUtensils className="text-4xl text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-600" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+                  Aucun menu disponible pour le moment. Les menus seront ajoutés par l'organisateur.
+                </p>
               </div>
+            )}
+          </Card>
 
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={handleSaveMenus}
-                disabled={saving}
-                className="mt-6 w-full"
-              >
-                {saving ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <Loading size="sm" />
-                    Enregistrement...
-                  </span>
-                ) : (
-                  'Enregistrer mes choix'
-                )}
-              </Button>
-            </>
-          ) : (
-            <div className="text-center py-8">
-              <FaUtensils className="text-4xl text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-600">
-                Aucun menu disponible pour le moment. Les menus seront ajoutés par l'organisateur.
-              </p>
+          {/* QR Code */}
+          <Card className="text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "'Montserrat', sans-serif" }}>Votre QR Code</h2>
+            <p className="text-gray-600 mb-6" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+              Présentez ce code à l'entrée de l'événement
+            </p>
+            <div className="flex justify-center mb-4">
+              <QRCodeSVG
+                value={`${window.location.origin}/invitation/${token}`}
+                size={200}
+                level="H"
+              />
             </div>
-          )}
-        </Card>
-
-        {/* QR Code */}
-        <Card className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Votre QR Code</h2>
-          <p className="text-gray-600 mb-6">
-            Présentez ce code à l'entrée de l'événement
-          </p>
-          <div className="flex justify-center mb-4">
-            <QRCodeSVG
-              value={`${window.location.origin}/invitation/${token}`}
-              size={200}
-              level="H"
-            />
-          </div>
-          <p className="text-sm text-gray-500">
-            {guest.full_name}
-          </p>
-        </Card>
+            <p className="text-sm text-gray-500" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+              {guest.full_name}
+            </p>
+          </Card>
+        </div>
       </div>
     </div>
   )

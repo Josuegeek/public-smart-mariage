@@ -8,14 +8,9 @@ ALTER TABLE menu_categories DROP CONSTRAINT menu_categories_event_id_fkey;
 ALTER TABLE menu_categories DROP COLUMN event_id;
 
 -- 3. Insérer des catégories fixes
-INSERT INTO menu_categories (id, name) VALUES 
-('550e8400-e29b-41d4-a716-446655440000', 'Entrée'),
-('550e8400-e29b-41d4-a716-446655440001', 'Plat principal'),
-('550e8400-e29b-41d4-a716-446655440002', 'Dessert'),
-('550e8400-e29b-41d4-a716-446655440003', 'Boisson'),
-('550e8400-e29b-41d4-a716-446655440004', 'Apéritif'),
-('550e8400-e29b-41d4-a716-446655440005', 'Vin'),
-('550e8400-e29b-41d4-a716-446655440006', 'Cocktail');
+INSERT INTO "public"."menu_categories" ("id", "name") VALUES 
+('359c4b50-9bf3-4ce6-92b3-a858f85c047b', 'Boisson'), 
+('8d4000ba-c054-4774-ad7c-10264a725536', 'Buffet');
 
 -- 4. Supprimer l'index sur event_id s'il existe
 DROP INDEX IF EXISTS idx_menu_event;
