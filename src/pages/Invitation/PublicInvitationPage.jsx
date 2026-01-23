@@ -1,15 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { invitationsService } from '../../services/invitationsService'
-import { menusService } from '../../services/menusService'
-import { guestsService } from '../../services/guestsService'
-import { supabase } from '../../lib/supabase'
-import Loading from '../../components/common/Loading'
-import Card from '../../components/common/Card'
-import Button from '../../components/common/Button'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale/fr'
-import { QRCodeSVG } from 'qrcode.react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   FaCalendarAlt,
@@ -21,9 +13,20 @@ import {
   FaEnvelope,
   FaSearch,
   FaTimes,
+  FaHeart,
+  FaBook,
+  FaPen,
 } from 'react-icons/fa'
-
-// Importer les polices personnalisées
+import { QRCodeSVG } from 'qrcode.react'
+import Button from '../../components/common/Button'
+import Card from '../../components/common/Card'
+import Loading from '../../components/common/Loading'
+import GuestbookForm from '../../components/GuestbookForm'
+import { invitationsService } from '../../services/invitationsService'
+import { menusService } from '../../services/menusService'
+import { guestbookService } from '../../services/guestbookService'
+import { guestsService } from '../../services/guestsService'
+import { supabase } from '../../lib/supabase'
 import greatvibesFont from '../../assets/fonts/greatvibes.woff2'
 import alexBrushFont from '../../assets/fonts/alexbrush.woff2'
 
@@ -41,6 +44,7 @@ function PublicInvitationPage() {
   const [currentLoadingText, setCurrentLoadingText] = useState(0)
   const [searchTerm, setSearchTerm] = useState('')
   const [otherChoices, setOtherChoices] = useState({}) // Pour stocker les choix "autres"
+  const [showGuestbookForm, setShowGuestbookForm] = useState(false) // Pour afficher le formulaire de témoignage
 
   // Styles pour les polices personnalisées
   const fontStyles = `
@@ -602,6 +606,40 @@ function PublicInvitationPage() {
                 </p>
               </div>
             )}
+          </Card>
+
+          {/* Livre d'or */}
+          <Card className="mb-8 bg-white/70 backdrop-blur-sm">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "'GreatVibes', cursive" }}>
+                <FaHeart className="text-red-500 mr-2" />
+                Livre d'or
+              </h2>
+              <p className="text-gray-600 mb-6" style={{ fontFamily: "'GreatVibes', cursive" }}>
+                Partagez vos vœux et souvenirs pour ce moment spécial
+              </p>
+              
+              {!showGuestbookForm ? (
+                <Button
+                  variant="primary"
+                  onClick={() => setShowGuestbookForm(true)}
+                  className="mb-4"
+                >
+                  <FaPen className="mr-2" />
+                  Écrire un témoignage
+                </Button>
+              ) : (
+                <GuestbookForm
+                  eventId={invitation?.guest?.event?.id}
+                  guest={invitation?.guest}
+                  onSuccess={() => {
+                    setShowGuestbookForm(false)
+                    alert('Merci pour votre témoignage ! Il sera visible après validation.')
+                  }}
+                  onCancel={() => setShowGuestbookForm(false)}
+                />
+              )}
+            </div>
           </Card>
 
           {/* QR Code */}

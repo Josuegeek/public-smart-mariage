@@ -25,6 +25,7 @@ import {
   FaUserShield,
   FaShieldAlt,
   FaUserCheck,
+  FaHeart,
 } from 'react-icons/fa'
 
 function EventDetailPage() {
@@ -298,6 +299,12 @@ function EventDetailPage() {
                   <Button variant="outline" className="flex items-center justify-center w-full">
                     <FaQrcode className="mr-2" />
                     Voir les invitations
+                  </Button>
+                </Link>
+                <Link to={`/events/${id}/guestbook`} className="block">
+                  <Button variant="outline" className="flex items-center justify-center w-full">
+                    <FaHeart className="mr-2" />
+                    Livre d'or
                   </Button>
                 </Link>
                 <Link to={`/protocol/${id}`} className="block">

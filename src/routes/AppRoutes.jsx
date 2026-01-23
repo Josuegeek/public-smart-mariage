@@ -12,6 +12,7 @@ import EventDetailPage from '../pages/Events/EventDetailPage'
 import GuestsListPage from '../pages/Guests/GuestsListPage'
 import GuestFormPage from '../pages/Guests/GuestFormPage'
 import AllGuestsPage from '../pages/Guests/AllGuestsPage'
+import GuestbookPage from '../pages/Guests/GuestbookPage'
 import AllInvitationsPage from '../pages/Invitations/AllInvitationsPage'
 import InvitationsManagementPage from '../pages/Invitations/InvitationsManagementPage'
 import PublicInvitationPage from '../pages/Invitation/PublicInvitationPage'
@@ -118,6 +119,18 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <GuestFormPage />
+          </ProtectedRoute>
+        }
+      />
+      
+      {/* Route livre d'or */}
+      <Route
+        path="/events/:eventId/guestbook"
+        element={
+          <ProtectedRoute>
+            <RoleBasedRoute allowedRoles={['organizer', 'super_admin']}>
+              <GuestbookPage />
+            </RoleBasedRoute>
           </ProtectedRoute>
         }
       />
