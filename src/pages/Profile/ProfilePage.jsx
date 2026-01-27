@@ -242,8 +242,8 @@ function ProfilePage() {
       <div className="max-w-4xl mx-auto space-y-6 py-8">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Mon Profil</h1>
-          <p className="text-gray-600 mt-1">Gérez vos informations personnelles</p>
+          <h1 className="text-3xl font-bold text-white">Mon Profil</h1>
+          <p className="text-gray-300 mt-1">Gérez vos informations personnelles</p>
         </div>
 
         {/* Messages */}
@@ -251,9 +251,9 @@ function ProfilePage() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-4 bg-red-50 border border-red-200 rounded-lg"
+            className="p-4 bg-red-900/50 border border-red-500/50 rounded-lg backdrop-blur-sm"
           >
-            <p className="text-red-600 text-sm">{error}</p>
+            <p className="text-red-300 text-sm">{error}</p>
           </motion.div>
         )}
 
@@ -261,23 +261,23 @@ function ProfilePage() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2"
+            className="p-4 bg-green-900/50 border border-green-500/50 rounded-lg flex items-center gap-2 backdrop-blur-sm"
           >
-            <FaCheckCircle className="text-green-600" />
-            <p className="text-green-600 text-sm">Profil mis à jour avec succès</p>
+            <FaCheckCircle className="text-green-400" />
+            <p className="text-green-300 text-sm">Profil mis à jour avec succès</p>
           </motion.div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Colonne principale */}
           <div className="lg:col-span-2">
-            <Card>
+            <Card dark>
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 {/* Nom */}
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                    <FaUser className="inline mr-2" />
-                    Nom <span className="text-red-500">*</span>
+                  <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
+                    <FaUser className="inline mr-2 text-purple-400" />
+                    Nom <span className="text-red-400">*</span>
                   </label>
                   <Input
                     id="name"
@@ -285,16 +285,17 @@ function ProfilePage() {
                     placeholder="Votre nom complet"
                     {...register('name')}
                     error={errors.name?.message}
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
                   />
                   {errors.name && (
-                    <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+                    <p className="mt-1 text-sm text-red-400">{errors.name.message}</p>
                   )}
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                    <FaEnvelope className="inline mr-2" />
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
+                    <FaEnvelope className="inline mr-2 text-purple-400" />
                     Email
                   </label>
                   <Input
@@ -303,19 +304,17 @@ function ProfilePage() {
                     placeholder="votre@email.com"
                     {...register('email')}
                     error={errors.email?.message}
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
                   />
                   {errors.email && (
-                    <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                    <p className="mt-1 text-sm text-red-400">{errors.email.message}</p>
                   )}
-                  <p className="mt-1 text-sm text-gray-500">
-                    L'email de connexion est géré par Supabase Auth
-                  </p>
                 </div>
 
                 {/* Téléphone */}
                 <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-                    <FaPhone className="inline mr-2" />
+                  <label htmlFor="phone" className="block text-sm font-medium text-gray-300 mb-2">
+                    <FaPhone className="inline mr-2 text-purple-400" />
                     Téléphone
                   </label>
                   <Input
@@ -324,80 +323,93 @@ function ProfilePage() {
                     placeholder="+33 6 12 34 56 78"
                     {...register('phone')}
                     error={errors.phone?.message}
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
                   />
                   {errors.phone && (
-                    <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
+                    <p className="mt-1 text-sm text-red-400">{errors.phone.message}</p>
                   )}
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t">
-                  <Button type="submit" variant="primary" disabled={saving || uploadingImage}>
-                    <FaSave className="mr-2" />
-                    {saving || uploadingImage ? 'Enregistrement...' : 'Enregistrer'}
+                {/* Bouton de sauvegarde */}
+                <div className="flex justify-end">
+                  <Button
+                    type="submit"
+                    disabled={saving || uploadingImage}
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 border-0 shadow-lg shadow-purple-500/25"
+                  >
+                    {saving || uploadingImage ? (
+                      <>
+                        <Loading size="sm" />
+                        <span>Sauvegarde en cours...</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaSave className="mr-2" />
+                        Sauvegarder
+                      </>
+                    )}
                   </Button>
                 </div>
               </form>
             </Card>
           </div>
 
-          {/* Sidebar - Photo de profil */}
+          {/* Colonne latérale - Photo de profil */}
           <div>
-            <Card>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Photo de profil</h2>
-              
-              {/* Prévisualisation */}
-              <div className="mb-4">
-                {profileImagePreview ? (
-                  <div className="relative">
-                    <img
-                      src={profileImagePreview}
-                      alt="Photo de profil"
-                      className="w-full h-64 object-cover rounded-lg"
-                    />
-                    <button
-                      type="button"
-                      onClick={removeImage}
-                      className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
-                    >
-                      <FaTimes />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <FaUser className="text-6xl text-gray-400" />
-                  </div>
-                )}
-              </div>
+            <Card dark>
+              <div className="text-center">
+                <h3 className="text-lg font-semibold text-white mb-4">Photo de profil</h3>
+                
+                {/* Image actuelle ou preview */}
+                <div className="mb-4">
+                  {profileImagePreview || organizer?.profile_image ? (
+                    <div className="relative inline-block">
+                      <img
+                        src={profileImagePreview || organizer?.profile_image}
+                        alt="Photo de profil"
+                        className="w-32 h-32 rounded-full object-cover border-4 border-gray-600"
+                      />
+                      {profileImagePreview && (
+                        <button
+                          type="button"
+                          onClick={removeImage}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                        >
+                          <FaTimes className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="w-32 h-32 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <FaUser className="text-white text-4xl" />
+                    </div>
+                  )}
+                </div>
 
-              {/* Upload */}
-              <div>
-                <input
-                  id="profile-image"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                  disabled={uploadingImage}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  disabled={uploadingImage}
-                  onClick={() => {
-                    const input = document.getElementById('profile-image')
-                    if (input) {
-                      input.click()
-                    }
-                  }}
-                >
-                  <FaUpload className="mr-2" />
-                  {uploadingImage ? 'Upload en cours...' : profileImagePreview ? 'Changer la photo' : 'Ajouter une photo'}
-                </Button>
-                <p className="mt-2 text-xs text-gray-500 text-center">
-                  JPEG, PNG ou WebP (max 5MB)
-                </p>
+                {/* Upload */}
+                <div className="space-y-3">
+                  <label className="block">
+                    <span className="sr-only">Choisir une photo</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                      id="profile-image-upload"
+                    />
+                    <label
+                      htmlFor="profile-image-upload"
+                      className="inline-flex items-center justify-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors cursor-pointer"
+                    >
+                      <FaUpload className="mr-2" />
+                      Choisir une photo
+                    </label>
+                  </label>
+                  
+                  <p className="text-xs text-gray-400">
+                    Formats acceptés: JPG, PNG, GIF (max 5MB)
+                  </p>
+                </div>
               </div>
             </Card>
           </div>

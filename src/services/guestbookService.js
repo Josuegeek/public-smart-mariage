@@ -40,6 +40,22 @@ class GuestbookService {
     return data
   }
 
+  // Récupérer les témoignages d'un invité spécifique
+  async getTestimonialsByGuest(guestId) {
+    const { data, error } = await supabase
+      .from('guestbook_testimonials')
+      .select('*')
+      .eq('guest_id', guestId)
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('Erreur lors de la récupération des témoignages de l\'invité:', error)
+      throw new Error('Impossible de récupérer les témoignages de l\'invité')
+    }
+
+    return data
+  }
+
   // Récupérer un témoignage par son ID
   async getTestimonialById(testimonialId) {
     const { data, error } = await supabase

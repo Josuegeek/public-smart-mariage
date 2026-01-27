@@ -180,10 +180,10 @@ function AllInvitationsPage() {
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <h1 className="text-3xl font-bold text-white mb-2">
                 Toutes les invitations
               </h1>
-              <p className="text-gray-600">
+              <p className="text-gray-300">
                 {filteredInvitations.length} invitation{filteredInvitations.length > 1 ? 's' : ''}
               </p>
             </div>
@@ -192,13 +192,13 @@ function AllInvitationsPage() {
           {/* Filtre par événement */}
           {events.length > 0 && (
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Filtrer par événement
               </label>
               <select
                 value={filterEventId}
                 onChange={(e) => setFilterEventId(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="px-4 py-2 bg-gray-800/50 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
               >
                 <option value="all">Tous les événements</option>
                 {events.map((event) => (
@@ -213,50 +213,50 @@ function AllInvitationsPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-          <Card>
+          <Card dark>
             <div className="text-center">
-              <p className="text-sm text-gray-600">Total</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-sm text-gray-300">Total</p>
+              <p className="text-2xl font-bold text-white">{stats.total}</p>
             </div>
           </Card>
-          <Card>
+          <Card dark>
             <div className="text-center">
-              <p className="text-sm text-gray-600">Confirmés</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.confirmed}</p>
+              <p className="text-sm text-gray-300">Confirmés</p>
+              <p className="text-2xl font-bold text-blue-400">{stats.confirmed}</p>
             </div>
           </Card>
-          <Card>
+          <Card dark>
             <div className="text-center">
-              <p className="text-sm text-gray-600">Non confirmés</p>
-              <p className="text-2xl font-bold text-amber-600">{stats.notConfirmed}</p>
+              <p className="text-sm text-gray-300">Non confirmés</p>
+              <p className="text-2xl font-bold text-amber-400">{stats.notConfirmed}</p>
             </div>
           </Card>
-          <Card>
+          <Card dark>
             <div className="text-center">
-              <p className="text-sm text-gray-600">Entrés</p>
-              <p className="text-2xl font-bold text-green-600">{stats.entered}</p>
+              <p className="text-sm text-gray-300">Entrés</p>
+              <p className="text-2xl font-bold text-green-400">{stats.entered}</p>
             </div>
           </Card>
-          <Card>
+          <Card dark>
             <div className="text-center">
-              <p className="text-sm text-gray-600">Non entrés</p>
-              <p className="text-2xl font-bold text-amber-600">{stats.notEntered}</p>
+              <p className="text-sm text-gray-300">Non entrés</p>
+              <p className="text-2xl font-bold text-amber-400">{stats.notEntered}</p>
             </div>
           </Card>
         </div>
 
         {filteredInvitations.length === 0 ? (
-          <Card>
+          <Card dark>
             <div className="text-center py-12">
-              <FaQrcode className="text-6xl text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <FaQrcode className="text-6xl text-gray-600 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">
                 Aucune invitation pour le moment
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-gray-400 mb-6">
                 Les invitations sont créées automatiquement lors de l'ajout d'invités
               </p>
               <Link to="/events" className="inline-block">
-                <div className="flex items-center gap-2 text-primary-600 hover:text-primary-900">
+                <div className="flex items-center gap-2 text-purple-400 hover:text-purple-300">
                   <FaCalendarAlt />
                   <span>Voir les événements</span>
                 </div>
@@ -268,18 +268,18 @@ function AllInvitationsPage() {
             {filteredInvitations.map((invitation) => (
               <Card 
                 key={invitation.id} 
-                className="hover:shadow-lg transition-shadow cursor-pointer"
+                className="hover:shadow-xl transition-all duration-300 cursor-pointer bg-gray-800/50 backdrop-blur-sm border border-gray-700/50"
                 onClick={() => handleViewGuestDetails(invitation)}
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-white">
                         {invitation.guest?.full_name}
                       </h3>
                       <Link
                         to={`/events/${invitation.guest?.event_id}`}
-                        className="text-sm text-primary-600 hover:text-primary-900 flex items-center gap-1 mt-1"
+                        className="text-sm text-purple-400 hover:text-purple-300 flex items-center gap-1 mt-1"
                       >
                         <FaCalendarAlt className="text-xs" />
                         {invitation.guest?.event?.title}
@@ -287,22 +287,22 @@ function AllInvitationsPage() {
                     </div>
                     <div className={`px-2 py-1 rounded-full text-xs font-medium ${
                       invitation.is_valid
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? 'bg-green-900/50 text-green-300 border border-green-500/30'
+                        : 'bg-red-900/50 text-red-300 border border-red-500/30'
                     }`}>
                       {invitation.is_valid ? 'Valide' : 'Invalide'}
                     </div>
                   </div>
 
                   <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <FaQrcode className="text-primary-600" />
+                    <div className="flex items-center gap-2 text-gray-400">
+                      <FaQrcode className="text-purple-400" />
                       <span className="font-mono text-xs break-all">
                         {invitation.token.substring(0, 20)}...
                       </span>
                     </div>
                     {invitation.entry_time && (
-                      <div className="flex items-center gap-2 text-green-600">
+                      <div className="flex items-center gap-2 text-green-400">
                         <FaCheckCircle />
                         <span>
                           Entré le {format(new Date(invitation.entry_time), 'PPP à HH:mm', { locale: fr })}
@@ -310,7 +310,7 @@ function AllInvitationsPage() {
                       </div>
                     )}
                     {invitation.exit_time && (
-                      <div className="flex items-center gap-2 text-gray-600">
+                      <div className="flex items-center gap-2 text-gray-400">
                         <FaTimesCircle />
                         <span>
                           Sorti le {format(new Date(invitation.exit_time), 'PPP à HH:mm', { locale: fr })}
@@ -319,11 +319,11 @@ function AllInvitationsPage() {
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200" onClick={(e) => e.stopPropagation()}>
+                  <div className="pt-4 border-t border-gray-700/50" onClick={(e) => e.stopPropagation()}>
                     <Link
                       to={`/invitation/${invitation.token}`}
                       target="_blank"
-                      className="text-primary-600 hover:text-primary-900 text-sm font-medium"
+                      className="text-purple-400 hover:text-purple-300 text-sm font-medium"
                     >
                       Voir l'invitation →
                     </Link>
@@ -352,17 +352,17 @@ function AllInvitationsPage() {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  className="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+                  className="bg-gray-800/90 backdrop-blur-md border border-gray-700/50 rounded-xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl shadow-purple-500/25"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">Détails de l'invité</h2>
+                    <h2 className="text-2xl font-bold text-white">Détails de l'invité</h2>
                     <button
                       onClick={() => {
                         setShowGuestDetails(false)
                         setGuestDetails(null)
                       }}
-                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                      className="text-gray-400 hover:text-gray-200 transition-colors"
                     >
                       <FaTimes className="text-xl" />
                     </button>
@@ -375,58 +375,58 @@ function AllInvitationsPage() {
                   ) : guestDetails ? (
                     <div className="space-y-6">
                       {/* Informations de base */}
-                      <Card>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4">Informations</h3>
+                      <Card dark>
+                        <h3 className="text-lg font-bold text-white mb-4">Informations</h3>
                         <div className="space-y-3">
                           <div className="flex items-center gap-3">
-                            <FaUsers className="text-primary-600" />
+                            <FaUsers className="text-purple-400" />
                             <div>
-                              <p className="text-sm text-gray-600">Nom complet</p>
-                              <p className="font-medium text-gray-900">{guestDetails.full_name}</p>
+                              <p className="text-sm text-gray-400">Nom complet</p>
+                              <p className="font-medium text-white">{guestDetails.full_name}</p>
                             </div>
                           </div>
                           {guestDetails.phone && (
                             <div className="flex items-center gap-3">
-                              <FaPhone className="text-primary-600" />
+                              <FaPhone className="text-purple-400" />
                               <div>
-                                <p className="text-sm text-gray-600">Téléphone</p>
-                                <p className="font-medium text-gray-900">{guestDetails.phone}</p>
+                                <p className="text-sm text-gray-400">Téléphone</p>
+                                <p className="font-medium text-white">{guestDetails.phone}</p>
                               </div>
                             </div>
                           )}
                           {guestDetails.table && (
                             <div className="flex items-center gap-3">
-                              <FaTable className="text-primary-600" />
+                              <FaTable className="text-purple-400" />
                               <div>
-                                <p className="text-sm text-gray-600">Table assignée</p>
-                                <p className="font-medium text-gray-900">{guestDetails.table.name}</p>
+                                <p className="text-sm text-gray-400">Table assignée</p>
+                                <p className="font-medium text-white">{guestDetails.table.name}</p>
                               </div>
                             </div>
                           )}
                           <div className="flex items-center gap-3">
-                            <FaCheckCircle className={guestDetails.confirmed ? 'text-blue-600' : 'text-gray-400'} />
+                            <FaCheckCircle className={guestDetails.confirmed ? 'text-blue-400' : 'text-gray-500'} />
                             <div>
-                              <p className="text-sm text-gray-600">Confirmation</p>
-                              <p className={`font-medium ${guestDetails.confirmed ? 'text-blue-600' : 'text-gray-500'}`}>
+                              <p className="text-sm text-gray-400">Confirmation</p>
+                              <p className={`font-medium ${guestDetails.confirmed ? 'text-blue-400' : 'text-gray-500'}`}>
                                 {guestDetails.confirmed ? 'Confirmé' : 'Non confirmé'}
                               </p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <FaCheckCircle className={guestDetails.has_entered ? 'text-green-600' : 'text-gray-400'} />
+                            <FaCheckCircle className={guestDetails.has_entered ? 'text-green-400' : 'text-gray-500'} />
                             <div>
-                              <p className="text-sm text-gray-600">Entrée</p>
-                              <p className={`font-medium ${guestDetails.has_entered ? 'text-green-600' : 'text-gray-500'}`}>
+                              <p className="text-sm text-gray-400">Entrée</p>
+                              <p className={`font-medium ${guestDetails.has_entered ? 'text-green-400' : 'text-gray-500'}`}>
                                 {guestDetails.has_entered ? 'Entré' : 'Non entré'}
                               </p>
                             </div>
                           </div>
                           {guestDetails.invitation?.entry_time && (
                             <div className="flex items-center gap-3">
-                              <FaCheckCircle className="text-green-600" />
+                              <FaCheckCircle className="text-green-400" />
                               <div>
-                                <p className="text-sm text-gray-600">Heure d'entrée</p>
-                                <p className="font-medium text-gray-900">
+                                <p className="text-sm text-gray-400">Heure d'entrée</p>
+                                <p className="font-medium text-white">
                                   {format(new Date(guestDetails.invitation.entry_time), 'PPP à HH:mm', { locale: fr })}
                                 </p>
                               </div>
@@ -434,9 +434,9 @@ function AllInvitationsPage() {
                           )}
                           {guestDetails.invitation?.exit_time && (
                             <div className="flex items-center gap-3">
-                              <FaTimesCircle className="text-gray-600" />
+                              <FaTimesCircle className="text-gray-500" />
                               <div>
-                                <p className="text-sm text-gray-600">Heure de sortie</p>
+                                <p className="text-sm text-gray-400">Heure de sortie</p>
                                 <p className="font-medium text-gray-900">
                                   {format(new Date(guestDetails.invitation.exit_time), 'PPP à HH:mm', { locale: fr })}
                                 </p>

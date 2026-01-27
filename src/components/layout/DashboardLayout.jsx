@@ -36,13 +36,19 @@ function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-gray-900 flex">
+      {/* Effets lumineux subtils */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-purple-500/5 rounded-full filter blur-3xl"></div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full filter blur-3xl"></div>
+      </div>
+
       {/* Sidebar Desktop */}
-      <aside className="hidden md:flex md:flex-shrink-0">
-        <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+      <aside className="hidden md:flex md:flex-shrink-0 relative z-10">
+        <div className="w-64 bg-gray-800/80 backdrop-blur-md border-r border-gray-700/50 flex flex-col">
           {/* Logo */}
-          <div className="h-16 flex items-center justify-center border-b border-gray-200">
-            <Link to="/dashboard" className="text-2xl font-bold text-primary-600">
+          <div className="h-16 flex items-center justify-center border-b border-gray-700/50">
+            <Link to="/dashboard" className="text-2xl font-bold text-white hover:text-purple-400 transition-colors">
               Smart Invitation
             </Link>
           </div>
@@ -52,7 +58,7 @@ function DashboardLayout({ children }) {
             {/* Lien Accueil */}
             <Link
               to="/"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50"
+              className="flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-purple-400"
             >
               <FaGlobe className="w-5 h-5" />
               <span>Accueil</span>
@@ -66,10 +72,10 @@ function DashboardLayout({ children }) {
                   key={item.path}
                   to={item.path}
                   className={`
-                    flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
+                    flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200
                     ${isActive
-                      ? 'bg-primary-50 text-primary-600 font-medium'
-                      : 'text-gray-700 hover:bg-gray-50'
+                      ? 'bg-gradient-to-r from-purple-600/20 to-pink-600/20 text-purple-400 font-medium border border-purple-500/30'
+                      : 'text-gray-300 hover:bg-gray-700/50 hover:text-purple-400'
                     }
                   `}
                 >
@@ -81,24 +87,24 @@ function DashboardLayout({ children }) {
           </nav>
 
           {/* User Info & Logout */}
-          <div className="border-t border-gray-200 p-4">
+          <div className="border-t border-gray-700/50 p-4">
             <div className="flex items-center gap-3 mb-4">
               {userRole?.organizer?.profile_image ? (
                 <img
                   src={userRole.organizer.profile_image}
                   alt={userRole.organizer.name}
-                  className="w-10 h-10 rounded-full object-cover"
+                  className="w-10 h-10 rounded-full object-cover border-2 border-gray-600"
                 />
               ) : (
-                <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
-                  <FaUser className="text-primary-600" />
+                <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                  <FaUser className="text-white" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+                <p className="text-sm font-medium text-white truncate">
                   {userRole?.organizer?.name || user?.email}
                 </p>
-                <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                <p className="text-xs text-gray-400 truncate">{user?.email}</p>
               </div>
             </div>
             <Link
@@ -107,7 +113,7 @@ function DashboardLayout({ children }) {
             >
               <Button
                 variant="ghost"
-                className="flex flex-row w-full justify-start items-center"
+                className="flex flex-row w-full justify-start items-center text-gray-300 hover:text-purple-400 hover:bg-gray-700/50"
               >
                 <FaCog className="mr-2" />
                 Mon Profil
@@ -116,7 +122,7 @@ function DashboardLayout({ children }) {
             <Button
               variant="ghost"
               onClick={handleSignOut}
-              className="flex flex-row w-full justify-start items-center"
+              className="flex flex-row w-full justify-start items-center text-gray-300 hover:text-red-400 hover:bg-red-900/20"
             >
               <FaSignOutAlt className="mr-2" />
               Déconnexion
@@ -133,7 +139,7 @@ function DashboardLayout({ children }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 md:hidden"
               onClick={() => setSidebarOpen(false)}
             />
             <motion.aside
@@ -141,15 +147,15 @@ function DashboardLayout({ children }) {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 left-0 w-64 bg-white z-50 md:hidden flex flex-col shadow-xl"
+              className="fixed inset-y-0 left-0 w-64 bg-gray-800/90 backdrop-blur-md z-50 md:hidden flex flex-col shadow-2xl shadow-purple-500/25 border-r border-gray-700/50"
             >
-              <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
-                <Link to="/dashboard" className="text-xl font-bold text-primary-600">
+              <div className="h-16 flex items-center justify-between px-4 border-b border-gray-700/50">
+                <Link to="/dashboard" className="text-xl font-bold text-white hover:text-purple-400 transition-colors">
                   Smart Invitation
                 </Link>
                 <button
                   onClick={() => setSidebarOpen(false)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-400 hover:text-purple-400 transition-colors"
                 >
                   <FaTimes className="w-6 h-6" />
                 </button>
@@ -160,7 +166,7 @@ function DashboardLayout({ children }) {
                 <Link
                   to="/"
                   onClick={() => setSidebarOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50"
+                  className="flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-gray-300 hover:bg-gray-700/50 hover:text-purple-400"
                 >
                   <FaGlobe className="w-5 h-5" />
                   <span>Accueil</span>
@@ -175,10 +181,10 @@ function DashboardLayout({ children }) {
                       to={item.path}
                       onClick={() => setSidebarOpen(false)}
                       className={`
-                        flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
+                        flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200
                         ${isActive
-                          ? 'bg-primary-50 text-primary-600 font-medium'
-                          : 'text-gray-700 hover:bg-gray-50'
+                          ? 'bg-gradient-to-r from-purple-600/20 to-pink-600/20 text-purple-400 font-medium border border-purple-500/30'
+                          : 'text-gray-300 hover:bg-gray-700/50 hover:text-purple-400'
                         }
                       `}
                     >
@@ -189,24 +195,24 @@ function DashboardLayout({ children }) {
                 })}
               </nav>
 
-              <div className="border-t border-gray-200 p-4">
+              <div className="border-t border-gray-700/50 p-4">
                 <div className="flex items-center gap-3 mb-4">
                   {userRole?.organizer?.profile_image ? (
                     <img
                       src={userRole.organizer.profile_image}
                       alt={userRole.organizer.name}
-                      className="w-10 h-10 rounded-full object-cover"
+                      className="w-10 h-10 rounded-full object-cover border-2 border-gray-600"
                     />
                   ) : (
-                    <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
-                      <FaUser className="text-primary-600" />
+                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                      <FaUser className="text-white" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-white truncate">
                       {userRole?.organizer?.name || user?.email}
                     </p>
-                    <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                    <p className="text-xs text-gray-400 truncate">{user?.email}</p>
                   </div>
                 </div>
                 <Link
@@ -216,7 +222,7 @@ function DashboardLayout({ children }) {
                 >
                   <Button
                     variant="ghost"
-                    className="flex flex-row w-full justify-start items-center"
+                    className="flex flex-row w-full justify-start items-center text-gray-300 hover:text-purple-400 hover:bg-gray-700/50"
                   >
                     <FaCog className="mr-2" />
                     Mon Profil
@@ -225,7 +231,7 @@ function DashboardLayout({ children }) {
                 <Button
                   variant="ghost"
                   onClick={handleSignOut}
-                  className="flex flex-row w-full justify-start items-center"
+                  className="flex flex-row w-full justify-start items-center text-gray-300 hover:text-red-400 hover:bg-red-900/20"
                 >
                   <FaSignOutAlt className="mr-2" />
                   Déconnexion
@@ -237,22 +243,22 @@ function DashboardLayout({ children }) {
       </AnimatePresence>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden relative z-10">
         {/* Mobile Header */}
-        <header className="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+        <header className="md:hidden bg-gray-800/80 backdrop-blur-md border-b border-gray-700/50 px-4 py-3 flex items-center justify-between">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="text-gray-700 hover:text-gray-900"
+            className="text-gray-300 hover:text-purple-400 transition-colors"
           >
             <FaBars className="w-6 h-6" />
           </button>
           <div className="flex items-center gap-3">
-            <Link to="/dashboard" className="text-xl font-bold text-primary-600">
+            <Link to="/dashboard" className="text-xl font-bold text-white hover:text-purple-400 transition-colors">
               Smart Invitation
             </Link>
             <Link
               to="/"
-              className="text-gray-600 hover:text-primary-600 transition-colors"
+              className="text-gray-400 hover:text-purple-400 transition-colors"
               title="Retour à l'accueil"
             >
               <FaGlobe className="w-5 h-5" />

@@ -10,6 +10,13 @@ function Header() {
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  // Vérifier si on est sur la landing page, les pages légales ou les pages modèles pour le mode dark
+  const isLandingPage = location.pathname === '/' || 
+                         location.pathname === '/privacy' || 
+                         location.pathname === '/terms' ||
+                         location.pathname === '/models' ||
+                         location.pathname.startsWith('/models/')
+
   const handleNavClick = (e, targetId) => {
     // Si on est sur la page d'accueil, on scroll vers la section
     if (location.pathname === '/') {
@@ -35,11 +42,11 @@ function Header() {
   }
 
   return (
-    <header className="bg-white shadow-sm sticky top-0 z-50">
+    <header className={`${isLandingPage ? 'bg-gray-900/80 backdrop-blur-md border-b border-gray-700/50' : 'bg-white'} shadow-sm sticky top-0 z-50`}>
       <nav className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="text-2xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+          <Link to="/" className={`text-2xl font-bold ${isLandingPage ? 'text-white hover:text-purple-400' : 'text-primary-600 hover:text-primary-700'} transition-colors`}>
             Smart Invitation
           </Link>
 
@@ -47,7 +54,7 @@ function Header() {
           <div className="hidden md:flex items-center gap-6">
             <Link 
               to="/" 
-              className="text-gray-700 hover:text-primary-600 transition-colors"
+              className={`${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
               onClick={(e) => {
                 if (location.pathname === '/') {
                   e.preventDefault()
@@ -59,36 +66,36 @@ function Header() {
             </Link>
             <Link 
               to="/#features" 
-              className="text-gray-700 hover:text-primary-600 transition-colors"
+              className={`${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
               onClick={(e) => handleNavClick(e, 'features')}
             >
               Fonctionnalités
             </Link>
             <Link 
               to="/#testimonials" 
-              className="text-gray-700 hover:text-primary-600 transition-colors"
+              className={`${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
               onClick={(e) => handleNavClick(e, 'testimonials')}
             >
               Témoignages
             </Link>
             <Link 
               to="/#about" 
-              className="text-gray-700 hover:text-primary-600 transition-colors"
+              className={`${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
               onClick={(e) => handleNavClick(e, 'about')}
             >
               À propos
             </Link>
             {isAuthenticated ? (
               <Link to="/dashboard">
-                <Button variant="primary">Dashboard</Button>
+                <Button variant={isLandingPage ? "secondary" : "primary"}>Dashboard</Button>
               </Link>
             ) : (
               <>
                 <Link to="/auth/login">
-                  <Button variant="ghost">Connexion</Button>
+                  <Button variant={isLandingPage ? "ghost" : "ghost"} className={isLandingPage ? "text-white hover:text-purple-400 hover:bg-white/10" : ""}>Connexion</Button>
                 </Link>
                 <Link to="/auth/signup">
-                  <Button variant="primary">Créer un compte</Button>
+                  <Button variant={isLandingPage ? "secondary" : "primary"} className={isLandingPage ? "bg-white text-purple-600 hover:bg-gray-100" : ""}>Créer un compte</Button>
                 </Link>
               </>
             )}
@@ -96,7 +103,7 @@ function Header() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden text-gray-700"
+            className={`md:hidden ${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700'}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? <FaTimes className="w-6 h-6" /> : <FaBars className="w-6 h-6" />}
@@ -114,7 +121,7 @@ function Header() {
             >
               <Link
                 to="/"
-                className="block text-gray-700 hover:text-primary-600 transition-colors"
+                className={`block ${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
                 onClick={(e) => {
                   if (location.pathname === '/') {
                     e.preventDefault()
@@ -127,36 +134,36 @@ function Header() {
               </Link>
               <Link
                 to="/#features"
-                className="block text-gray-700 hover:text-primary-600 transition-colors"
+                className={`block ${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
                 onClick={(e) => handleNavClick(e, 'features')}
               >
                 Fonctionnalités
               </Link>
               <Link
                 to="/#testimonials"
-                className="block text-gray-700 hover:text-primary-600 transition-colors"
+                className={`block ${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
                 onClick={(e) => handleNavClick(e, 'testimonials')}
               >
                 Témoignages
               </Link>
               <Link
                 to="/#about"
-                className="block text-gray-700 hover:text-primary-600 transition-colors"
+                className={`block ${isLandingPage ? 'text-gray-300 hover:text-purple-400' : 'text-gray-700 hover:text-primary-600'} transition-colors`}
                 onClick={(e) => handleNavClick(e, 'about')}
               >
                 À propos
               </Link>
               {isAuthenticated ? (
                 <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="primary" className="w-full">Dashboard</Button>
+                  <Button variant={isLandingPage ? "secondary" : "primary"} className="w-full">Dashboard</Button>
                 </Link>
               ) : (
                 <>
                   <Link to="/auth/login" onClick={() => setMobileMenuOpen(false)}>
-                    <Button variant="ghost" className="w-full">Connexion</Button>
+                    <Button variant={isLandingPage ? "ghost" : "ghost"} className={`w-full ${isLandingPage ? "text-white hover:text-purple-400 hover:bg-white/10" : ""}`}>Connexion</Button>
                   </Link>
                   <Link to="/auth/signup" onClick={() => setMobileMenuOpen(false)}>
-                    <Button variant="primary" className="w-full">Créer un compte</Button>
+                    <Button variant={isLandingPage ? "secondary" : "primary"} className={`w-full ${isLandingPage ? "bg-white text-purple-600 hover:bg-gray-100" : ""}`}>Créer un compte</Button>
                   </Link>
                 </>
               )}

@@ -201,19 +201,19 @@ function EventFormPage() {
         <div className="mb-6">
           <Link
             to="/events"
-            className="text-primary-600 hover:text-primary-700 flex items-center gap-2 mb-4"
+            className="text-purple-400 hover:text-purple-300 flex items-center gap-2 mb-4 transition-colors"
           >
             <FaArrowLeft />
             Retour aux événements
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-3xl font-bold text-white">
             {isEdit ? 'Modifier l\'événement' : 'Créer un événement'}
           </h1>
         </div>
 
-        <Card>
+        <Card dark>
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
+            <div className="bg-red-900/50 border border-red-500/50 text-red-300 px-4 py-3 rounded-lg mb-6 backdrop-blur-sm">
               {error}
             </div>
           )}
@@ -221,7 +221,7 @@ function EventFormPage() {
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Informations générales */}
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Informations générales</h2>
+              <h2 className="text-xl font-semibold text-white mb-4">Informations générales</h2>
               <div className="space-y-4">
                 <Input
                   label="Titre de l'événement"
@@ -230,6 +230,8 @@ function EventFormPage() {
                   register={register}
                   error={errors.title?.message}
                   required
+                  className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                  labelClassName="text-gray-300"
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -240,6 +242,8 @@ function EventFormPage() {
                     register={register}
                     error={errors.groom_name?.message}
                     required
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                    labelClassName="text-gray-300"
                   />
 
                   <Input
@@ -249,6 +253,8 @@ function EventFormPage() {
                     register={register}
                     error={errors.bride_name?.message}
                     required
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                    labelClassName="text-gray-300"
                   />
                 </div>
 
@@ -260,6 +266,8 @@ function EventFormPage() {
                     register={register}
                     error={errors.event_date?.message}
                     required
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                    labelClassName="text-gray-300"
                   />
 
                   <Input
@@ -269,6 +277,8 @@ function EventFormPage() {
                     register={register}
                     error={errors.location?.message}
                     required
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                    labelClassName="text-gray-300"
                   />
                 </div>
 
@@ -279,6 +289,8 @@ function EventFormPage() {
                     name="start_at"
                     register={register}
                     error={errors.start_at?.message}
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                    labelClassName="text-gray-300"
                   />
 
                   <Input
@@ -287,6 +299,8 @@ function EventFormPage() {
                     name="end_at"
                     register={register}
                     error={errors.end_at?.message}
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                    labelClassName="text-gray-300"
                   />
                 </div>
 
@@ -296,17 +310,19 @@ function EventFormPage() {
                   placeholder="Adresse complète"
                   register={register}
                   error={errors.room_address?.message}
+                  className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500"
+                  labelClassName="text-gray-300"
                 />
               </div>
             </div>
 
             {/* Images */}
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Images</h2>
+              <h2 className="text-xl font-semibold text-white mb-4">Images</h2>
               <div className="space-y-6">
                 {/* Image du couple */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Photo du couple
                   </label>
                   {coupleImagePreview ? (
@@ -314,20 +330,20 @@ function EventFormPage() {
                       <img
                         src={coupleImagePreview}
                         alt="Preview couple"
-                        className="w-48 h-48 object-cover rounded-lg"
+                        className="w-48 h-48 object-cover rounded-lg border-2 border-gray-600"
                       />
                       <button
                         type="button"
                         onClick={() => removeImage(setCoupleImage, setCoupleImagePreview)}
-                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600"
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 transition-colors"
                       >
                         <FaTimes />
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center w-48 h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary-500 transition-colors">
-                      <FaUpload className="text-4xl text-gray-400 mb-2" />
-                      <span className="text-sm text-gray-600">Cliquez pour uploader</span>
+                    <label className="flex flex-col items-center justify-center w-48 h-48 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:border-purple-500 transition-colors">
+                      <FaUpload className="text-4xl text-gray-500 mb-2" />
+                      <span className="text-sm text-gray-400">Cliquez pour uploader</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -340,7 +356,7 @@ function EventFormPage() {
 
                 {/* Image de couverture */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Image de l'invitation <span className="text-gray-500 text-xs">(recommandé: 1024px × 650px)</span>
                   </label>
                   <p className="text-xs text-gray-500 mb-2">
@@ -351,20 +367,20 @@ function EventFormPage() {
                       <img
                         src={coverImagePreview}
                         alt="Preview couverture"
-                        className="w-full max-w-md h-48 object-cover rounded-lg"
+                        className="w-full max-w-md h-48 object-cover rounded-lg border-2 border-gray-600"
                       />
                       <button
                         type="button"
                         onClick={() => removeImage(setCoverImage, setCoverImagePreview)}
-                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600"
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 transition-colors"
                       >
                         <FaTimes />
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center w-full max-w-md h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary-500 transition-colors">
-                      <FaUpload className="text-4xl text-gray-400 mb-2" />
-                      <span className="text-sm text-gray-600">Cliquez pour uploader</span>
+                    <label className="flex flex-col items-center justify-center w-full max-w-md h-48 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:border-purple-500 transition-colors">
+                      <FaUpload className="text-4xl text-gray-500 mb-2" />
+                      <span className="text-sm text-gray-400">Cliquez pour uploader</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -377,7 +393,7 @@ function EventFormPage() {
 
                 {/* Image du marié */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Photo de la salle/lieu de mariage
                   </label>
                   {groomImagePreview ? (
@@ -385,20 +401,20 @@ function EventFormPage() {
                       <img
                         src={groomImagePreview}
                         alt="Preview salle/lieu de mariage"
-                        className="w-48 h-48 object-cover rounded-lg"
+                        className="w-48 h-48 object-cover rounded-lg border-2 border-gray-600"
                       />
                       <button
                         type="button"
                         onClick={() => removeImage(setGroomImage, setGroomImagePreview)}
-                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600"
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 transition-colors"
                       >
                         <FaTimes />
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center w-48 h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary-500 transition-colors">
-                      <FaUpload className="text-4xl text-gray-400 mb-2" />
-                      <span className="text-sm text-gray-600">Cliquez pour uploader</span>
+                    <label className="flex flex-col items-center justify-center w-48 h-48 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:border-purple-500 transition-colors">
+                      <FaUpload className="text-4xl text-gray-500 mb-2" />
+                      <span className="text-sm text-gray-400">Cliquez pour uploader</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -413,38 +429,38 @@ function EventFormPage() {
 
             {/* Programme et message */}
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Détails</h2>
+              <h2 className="text-xl font-semibold text-white mb-4">Détails</h2>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Programme
                   </label>
                   <textarea
                     {...register('program')}
                     rows={4}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     placeholder="Détails du programme de la journée..."
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Message de bienvenue
                   </label>
                   <textarea
                     {...register('welcome_message')}
                     rows={4}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     placeholder="Message personnalisé pour vos invités..."
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Message WhatsApp
                   </label>
-                  <div className="mb-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <p className="text-sm text-blue-800">
+                  <div className="mb-2 p-3 bg-blue-900/30 border border-blue-500/30 rounded-lg backdrop-blur-sm">
+                    <p className="text-sm text-blue-300">
                       <strong>💡 Astuce :</strong> Utilisez <code className="bg-blue-100 px-1 rounded">{'{guest}'}</code> dans votre message pour indiquer l'endroit où le nom de l'invité sera automatiquement inséré. 
                       Par exemple : &quot;Cher {'{guest}'}, avec tout l'honneur qu'on vous doit, nous vous informons que vous êtes invités à notre mariage...&quot; Vous pouvez aussi utiliser {'{link}'} pour insérer automatiquement le lien d'invitation.
                     </p>
@@ -452,18 +468,18 @@ function EventFormPage() {
                   <textarea
                     {...register('whatsapp_message')}
                     rows={6}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                     placeholder="Cher {guest}, avec tout l'honneur qu'on vous doit, nous vous informons que vous êtes invités à notre mariage..."
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Statut
                   </label>
                   <select
                     {...register('status')}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
                   >
                     <option value="draft">Brouillon</option>
                     <option value="published">Publié</option>
@@ -475,13 +491,13 @@ function EventFormPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex gap-4 pt-6 border-t border-gray-200">
+            <div className="flex gap-4 pt-6 border-t border-gray-700/50">
               <Button
                 type="submit"
                 variant="primary"
                 size="lg"
                 disabled={loading || uploading}
-                className="flex-1"
+                className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 border-0 shadow-lg shadow-purple-500/25"
               >
                 {loading || uploading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -493,7 +509,12 @@ function EventFormPage() {
                 )}
               </Button>
               <Link to="/events" className="flex-1">
-                <Button type="button" variant="outline" size="lg" className="w-full">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  size="lg" 
+                  className="w-full border-gray-600 text-gray-300 hover:border-purple-500 hover:text-purple-400"
+                >
                   Annuler
                 </Button>
               </Link>

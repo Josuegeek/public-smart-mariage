@@ -45,6 +45,8 @@ function PublicInvitationPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [otherChoices, setOtherChoices] = useState({}) // Pour stocker les choix "autres"
   const [showGuestbookForm, setShowGuestbookForm] = useState(false) // Pour afficher le formulaire de témoignage
+  const [guestTestimonials, setGuestTestimonials] = useState([]) // Témoignages de l'invité
+  const [editingTestimonial, setEditingTestimonial] = useState(null) // Témoignage en cours d'édition
 
   // Styles pour les polices personnalisées
   const fontStyles = `
@@ -110,6 +112,14 @@ function PublicInvitationPage() {
               }
             })
             setSelectedMenus(selected)
+          }
+
+          // Récupérer les témoignages de l'invité
+          try {
+            const testimonials = await guestbookService.getTestimonialsByGuest(data.guest.id)
+            setGuestTestimonials(testimonials || [])
+          } catch (testimonialsError) {
+            console.error('Error fetching guest testimonials:', testimonialsError)
           }
         }
       } catch (err) {
@@ -187,6 +197,33 @@ function PublicInvitationPage() {
     } finally {
       setConfirming(false)
     }
+  }
+
+  const handleEditTestimonial = (testimonial) => {
+    setEditingTestimonial(testimonial)
+    setShowGuestbookForm(true)
+  }
+
+  const handleGuestbookSuccess = async () => {
+    setShowGuestbookForm(false)
+    setEditingTestimonial(null)
+    
+    // Rafraîchir les témoignages de l'invité
+    if (invitation?.guest?.id) {
+      try {
+        const testimonials = await guestbookService.getTestimonialsByGuest(invitation.guest.id)
+        setGuestTestimonials(testimonials || [])
+      } catch (error) {
+        console.error('Error refreshing testimonials:', error)
+      }
+    }
+    
+    alert(editingTestimonial ? 'Votre témoignage a été mis à jour !' : 'Merci pour votre témoignage ! Il sera visible après validation.')
+  }
+
+  const handleGuestbookCancel = () => {
+    setShowGuestbookForm(false)
+    setEditingTestimonial(null)
   }
 
   if (loading) {
@@ -619,6 +656,43 @@ function PublicInvitationPage() {
                 Partagez vos vœux et souvenirs pour ce moment spécial
               </p>
               
+              {/* Affichage des témoignages existants */}
+              {guestTestimonials.length > 0 && !showGuestbookForm && (
+                <div className="mb-6 space-y-4">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">Vos témoignages</h3>
+                  {guestTestimonials.map((testimonial) => (
+                    <div key={testimonial.id} className="bg-white/50 p-4 rounded-lg border border-gray-200">
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex-1">
+                          <p className="text-sm text-gray-600 mb-1">
+                            {format(new Date(testimonial.created_at), 'PPP à HH:mm', { locale: fr })}
+                          </p>
+                          <p className="text-gray-800 whitespace-pre-line">{testimonial.message}</p>
+                          {testimonial.rating && (
+                            <div className="flex items-center mt-2">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <span key={star} className="text-sm">
+                                  {star <= testimonial.rating ? '⭐' : '☆'}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEditTestimonial(testimonial)}
+                          className="ml-3"
+                        >
+                          <FaPen className="mr-1" />
+                          Modifier
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              
               {!showGuestbookForm ? (
                 <Button
                   variant="primary"
@@ -626,17 +700,15 @@ function PublicInvitationPage() {
                   className="mb-4"
                 >
                   <FaPen className="mr-2" />
-                  Écrire un témoignage
+                  {guestTestimonials.length > 0 ? 'Ajouter un autre témoignage' : 'Écrire un témoignage'}
                 </Button>
               ) : (
                 <GuestbookForm
                   eventId={invitation?.guest?.event?.id}
                   guest={invitation?.guest}
-                  onSuccess={() => {
-                    setShowGuestbookForm(false)
-                    alert('Merci pour votre témoignage ! Il sera visible après validation.')
-                  }}
-                  onCancel={() => setShowGuestbookForm(false)}
+                  existingTestimonial={editingTestimonial}
+                  onSuccess={handleGuestbookSuccess}
+                  onCancel={handleGuestbookCancel}
                 />
               )}
             </div>

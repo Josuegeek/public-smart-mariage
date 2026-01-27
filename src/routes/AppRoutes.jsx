@@ -30,6 +30,8 @@ import MenuFormPage from '../pages/Menus/MenuFormPage'
 import ProfilePage from '../pages/Profile/ProfilePage'
 import PrivacyPolicyPage from '../pages/Legal/PrivacyPolicyPage'
 import TermsOfServicePage from '../pages/Legal/TermsOfServicePage'
+import ModelsPage from '../pages/Models/ModelsPage'
+import ModelDetailPage from '../pages/Models/ModelDetailPage'
 import ProtectedRoute from './ProtectedRoute'
 import RoleBasedRoute from './RoleBasedRoute'
 
@@ -303,6 +305,10 @@ function AppRoutes() {
       
       {/* Routes publiques */}
       <Route path="/invitation/:token" element={<PublicInvitationPage />} />
+      
+      {/* Routes modèles - publiques */}
+      <Route path="/models" element={<ModelsPage />} />
+      <Route path="/models/:id" element={<ModelDetailPage />} />
       
       {/* Routes légales */}
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
