@@ -361,8 +361,8 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
     return (
       <DashboardLayout>
         <div className="container mx-auto px-4 py-8">
-          <Card>
-            <p className="text-red-600">{error || 'Événement non trouvé'}</p>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+            <p className="text-red-400">{error || 'Événement non trouvé'}</p>
             <Link to="/events" className="mt-4 inline-block">
               <Button variant="primary">Retour aux événements</Button>
             </Link>
@@ -405,34 +405,34 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
       {/* Statistiques */}
       {statistics && (
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Total invités</p>
-              <p className="text-2xl font-bold text-gray-900">{statistics.totalGuests}</p>
+              <p className="text-sm text-gray-300">Total invités</p>
+              <p className="text-2xl font-bold text-white">{statistics.totalGuests}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-green-500/25">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Entrés</p>
-              <p className="text-2xl font-bold text-green-600">{statistics.enteredGuests}</p>
+              <p className="text-sm text-gray-300">Entrés</p>
+              <p className="text-2xl font-bold text-green-400">{statistics.enteredGuests}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-amber-500/25">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Non entrés</p>
-              <p className="text-2xl font-bold text-amber-600">{statistics.notEnteredGuests}</p>
+              <p className="text-sm text-gray-300">Non entrés</p>
+              <p className="text-2xl font-bold text-amber-400">{statistics.notEnteredGuests}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-blue-500/25">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Sortis</p>
-              <p className="text-2xl font-bold text-blue-600">{statistics.exitLogs}</p>
+              <p className="text-sm text-gray-300">Sortis</p>
+              <p className="text-2xl font-bold text-blue-400">{statistics.exitLogs}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Actions</p>
-              <p className="text-2xl font-bold text-primary-600">{statistics.totalActions}</p>
+              <p className="text-sm text-gray-300">Actions</p>
+              <p className="text-2xl font-bold text-purple-400">{statistics.totalActions}</p>
             </div>
           </Card>
         </div>
@@ -516,10 +516,10 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
 
       {/* Contenu selon l'onglet actif */}
       {activeTab === 'scan' && (
-        <Card>
+        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
           <div className="space-y-6">
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">
+              <h2 className="text-xl font-bold text-white mb-4">
                 Scanner QR Code ou entrer le token
               </h2>
               <div className="space-y-4">
@@ -598,10 +598,10 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
                       exit={{ opacity: 0, scale: 0.95 }}
                       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
                     >
-                      <Card className="max-w-md w-full">
+                      <Card className="max-w-md w-full bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
                         <div className="text-center">
-                          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <FaUserCheck className="text-2xl text-green-600" />
+                          <div className="w-16 h-16 bg-green-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <FaUserCheck className="text-2xl text-green-400" />
                           </div>
 
                           <h3 className="text-xl font-bold text-gray-900 mb-4">
@@ -756,10 +756,10 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
         activeTab === 'guests' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Invités entrés */}
-            <Card>
+            <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                  <FaUserCheck className="text-green-600" />
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <FaUserCheck className="text-green-400" />
                   Entrés ({enteredGuests.length})
                 </h2>
               </div>
@@ -786,10 +786,10 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
             </Card>
 
             {/* Invités non entrés */}
-            <Card>
+            <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                  <FaUserTimes className="text-amber-600" />
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <FaUserTimes className="text-amber-400" />
                   Non entrés ({notEnteredGuests.length})
                 </h2>
               </div>
@@ -820,10 +820,10 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
       {
         activeTab === 'history' && (
           filteredLogs.length === 0 ? (
-            <Card>
+            <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
               <div className="text-center py-12">
-                <FaHistory className="text-6xl text-gray-300 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                <FaHistory className="text-6xl text-gray-500 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-white mb-2">
                   Aucun historique
                 </h3>
                 <p className="text-gray-600">
@@ -834,7 +834,7 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
           ) : (
             <div className="space-y-3">
               {filteredLogs.map((log) => (
-                <Card key={log.id} className="hover:shadow-md transition-shadow">
+                <Card key={log.id} className="hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div className={`w-12 h-12 rounded-full flex items-center justify-center ${log.action === 'entry'

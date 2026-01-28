@@ -274,17 +274,17 @@ function InvitationsManagementPage() {
         <div className="mb-6">
           <Link
             to={`/events/${eventId}`}
-            className="text-primary-600 hover:text-primary-700 flex items-center gap-2 mb-4"
+            className="text-purple-400 hover:text-purple-300 flex items-center gap-2 mb-4 transition-colors"
           >
             <FaArrowLeft />
             Retour à l'événement
           </Link>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <h1 className="text-3xl font-bold text-white mb-2">
                 Gestion des invitations - {event.title}
               </h1>
-              <p className="text-gray-600">
+              <p className="text-gray-300">
                 {filteredInvitations.length} invitation{filteredInvitations.length > 1 ? 's' : ''} affichée{filteredInvitations.length > 1 ? 's' : ''}
               </p>
             </div>
@@ -293,55 +293,55 @@ function InvitationsManagementPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-6">
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Total</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-sm text-gray-300">Total</p>
+              <p className="text-2xl font-bold text-white">{stats.total}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Confirmés</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.confirmed}</p>
+              <p className="text-sm text-gray-300">Confirmés</p>
+              <p className="text-2xl font-bold text-blue-400">{stats.confirmed}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Non confirmés</p>
-              <p className="text-2xl font-bold text-amber-600">{stats.notConfirmed}</p>
+              <p className="text-sm text-gray-300">Non confirmés</p>
+              <p className="text-2xl font-bold text-amber-400">{stats.notConfirmed}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Valides</p>
-              <p className="text-2xl font-bold text-green-600">{stats.valid}</p>
+              <p className="text-sm text-gray-300">Valides</p>
+              <p className="text-2xl font-bold text-green-400">{stats.valid}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Invalides</p>
-              <p className="text-2xl font-bold text-red-600">{stats.invalid}</p>
+              <p className="text-sm text-gray-300">Invalides</p>
+              <p className="text-2xl font-bold text-red-400">{stats.invalid}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Entrés</p>
-              <p className="text-2xl font-bold text-green-600">{stats.entered}</p>
+              <p className="text-sm text-gray-300">Entrés</p>
+              <p className="text-2xl font-bold text-green-400">{stats.entered}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Non entrés</p>
-              <p className="text-2xl font-bold text-amber-600">{stats.notEntered}</p>
+              <p className="text-sm text-gray-300">Non entrés</p>
+              <p className="text-2xl font-bold text-amber-400">{stats.notEntered}</p>
             </div>
           </Card>
         </div>
 
         {/* Filtres et recherche */}
-        <Card className="mb-6">
+        <Card className="mb-6 bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Rechercher
               </label>
               <div className="relative">
@@ -351,18 +351,18 @@ function InvitationsManagementPage() {
                   placeholder="Nom de l'invité..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full pl-10 pr-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white placeholder-gray-400"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Filtrer par statut
               </label>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
               >
                 <option value="all">Tous</option>
                 <option value="valid">Valides</option>
@@ -372,7 +372,7 @@ function InvitationsManagementPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Vue
               </label>
               <div className="flex gap-2">
@@ -405,10 +405,10 @@ function InvitationsManagementPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-lg p-8 max-w-md w-full"
+              className="bg-gray-100/70 backdrop-blur-md border border-gray-700/50 rounded-lg p-8 max-w-md w-full "
             >
               <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                <h3 className="text-2xl font-bold text-white mb-2">
                   QR Code - {selectedInvitation.guest?.full_name}
                 </h3>
                 <div className="flex justify-center mb-4">
@@ -418,7 +418,7 @@ function InvitationsManagementPage() {
                     level="H"
                   />
                 </div>
-                <p className="text-sm text-gray-500 mb-4 break-all">
+                <p className="text-sm text-gray-300 mb-4 break-all">
                   {generateQRCodeUrl(selectedInvitation.token)}
                 </p>
                 <div className="flex gap-2">
@@ -447,10 +447,10 @@ function InvitationsManagementPage() {
           <Card>
             <div className="text-center py-12">
               <FaQrcode className="text-6xl text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-xl font-semibold text-white mb-2">
                 Aucune invitation trouvée
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-400">
                 {searchTerm || filterStatus !== 'all'
                   ? 'Essayez de modifier vos filtres'
                   : 'Les invitations sont créées automatiquement lors de l\'ajout d\'invités'}
@@ -458,33 +458,33 @@ function InvitationsManagementPage() {
             </div>
           </Card>
         ) : viewMode === 'table' ? (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 rounded-lg shadow-xl shadow-purple-500/25 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <table className="min-w-full divide-y divide-gray-700">
+                <thead className="bg-gray-800/50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Actions
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Invité
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Token
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Statut
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Entrée/Sortie
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-gray-800/30 divide-y divide-gray-700">
                   {filteredInvitations.map((invitation) => (
                     <tr 
                       key={invitation.id} 
-                      className="hover:bg-gray-50 cursor-pointer active:bg-gray-100"
+                      className="hover:bg-gray-700/50 cursor-pointer active:bg-gray-600/50"
                       onClick={() => handleViewGuestDetails(invitation)}
                     >
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -492,14 +492,14 @@ function InvitationsManagementPage() {
                         <div className="hidden md:flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
                           <button
                             onClick={() => handleShowQRCode(invitation)}
-                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            className="p-2 text-purple-400 hover:bg-purple-900/50 rounded-lg transition-colors"
                             title="Voir QR Code"
                           >
                             <FaQrcode className="text-lg" />
                           </button>
                           <button
                             onClick={() => handleCopyLink(invitation)}
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="p-2 text-blue-400 hover:bg-blue-900/50 rounded-lg transition-colors"
                             title="Copier le lien"
                           >
                             <FaCopy className="text-lg" />
@@ -507,7 +507,7 @@ function InvitationsManagementPage() {
                           {invitation.guest?.phone && (
                             <button
                               onClick={() => handleSendWhatsApp(invitation)}
-                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                              className="p-2 text-green-400 hover:bg-green-900/50 rounded-lg transition-colors"
                               title="Envoyer via WhatsApp"
                             >
                               <FaWhatsapp className="text-lg" />
@@ -515,14 +515,14 @@ function InvitationsManagementPage() {
                           )}
                           <button
                             onClick={() => handleRegenerateToken(invitation)}
-                            className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                            className="p-2 text-amber-400 hover:bg-amber-900/50 rounded-lg transition-colors"
                             title="Régénérer le token"
                           >
                             <FaSync className="text-lg" />
                           </button>
                           <button
                             onClick={() => handleToggleValid(invitation)}
-                            className={`p-2 rounded-lg transition-colors ${invitation.is_valid ? 'text-red-600 hover:bg-red-50' : 'text-green-600 hover:bg-green-50'}`}
+                            className={`p-2 rounded-lg transition-colors ${invitation.is_valid ? 'text-red-400 hover:bg-red-900/50' : 'text-green-400 hover:bg-green-900/50'}`}
                             title={invitation.is_valid ? 'Désactiver' : 'Activer'}
                           >
                             {invitation.is_valid ? <FaLock className="text-lg" /> : <FaUnlock className="text-lg" />}
@@ -536,7 +536,7 @@ function InvitationsManagementPage() {
                               setSelectedInvitationForActions(invitation)
                               setShowActionModal(true)
                             }}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                            className="p-2 text-gray-400 hover:bg-gray-700 rounded-lg transition-colors"
                             title="Actions"
                           >
                             <FaEllipsisV className="text-lg" />
@@ -544,7 +544,7 @@ function InvitationsManagementPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-white">
                           {invitation.guest?.full_name || 'Inconnu'}
                         </div>
                         {invitation.guest?.phone && (
@@ -554,23 +554,23 @@ function InvitationsManagementPage() {
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-xs font-mono text-gray-600">
+                        <div className="text-xs font-mono text-gray-400">
                           {invitation.token.substring(0, 20)}...
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           invitation.is_valid
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
+                            ? 'bg-green-900/50 text-green-400'
+                            : 'bg-red-900/50 text-red-400'
                         }`}>
                           {invitation.is_valid ? 'Valide' : 'Invalide'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                         {invitation.entry_time ? (
                           <div>
-                            <div className="flex items-center gap-1 text-green-600">
+                            <div className="flex items-center gap-1 text-green-400">
                               <FaCheckCircle className="text-xs" />
                               Entré {format(new Date(invitation.entry_time), 'HH:mm', { locale: fr })}
                             </div>
@@ -582,7 +582,7 @@ function InvitationsManagementPage() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-gray-400">Non entré</span>
+                          <span className="text-gray-500">Non entré</span>
                         )}
                       </td>
                     </tr>
@@ -596,37 +596,37 @@ function InvitationsManagementPage() {
             {filteredInvitations.map((invitation) => (
               <Card 
                 key={invitation.id} 
-                className="hover:shadow-lg transition-shadow cursor-pointer"
+                className="hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 cursor-pointer bg-gray-800/80 backdrop-blur-md border border-gray-700/50"
                 onClick={() => handleViewGuestDetails(invitation)}
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-white">
                         {invitation.guest?.full_name || 'Inconnu'}
                       </h3>
                       {invitation.guest?.phone && (
-                        <p className="text-sm text-gray-500">{invitation.guest.phone}</p>
+                        <p className="text-sm text-gray-400">{invitation.guest.phone}</p>
                       )}
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                       invitation.is_valid
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? 'bg-green-900/50 text-green-400'
+                        : 'bg-red-900/50 text-red-400'
                     }`}>
                       {invitation.is_valid ? 'Valide' : 'Invalide'}
                     </span>
                   </div>
 
                   <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <FaQrcode className="text-primary-600" />
+                    <div className="flex items-center gap-2 text-gray-400">
+                      <FaQrcode className="text-purple-400" />
                       <span className="font-mono text-xs break-all">
                         {invitation.token.substring(0, 20)}...
                       </span>
                     </div>
                     {invitation.entry_time && (
-                      <div className="flex items-center gap-2 text-green-600">
+                      <div className="flex items-center gap-2 text-green-400">
                         <FaCheckCircle />
                         <span>
                           Entré le {format(new Date(invitation.entry_time), 'PPP à HH:mm', { locale: fr })}
@@ -634,7 +634,7 @@ function InvitationsManagementPage() {
                       </div>
                     )}
                     {invitation.exit_time && (
-                      <div className="flex items-center gap-2 text-gray-600">
+                      <div className="flex items-center gap-2 text-gray-400">
                         <FaTimesCircle />
                         <span>
                           Sorti le {format(new Date(invitation.exit_time), 'PPP à HH:mm', { locale: fr })}
@@ -643,7 +643,7 @@ function InvitationsManagementPage() {
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200">
+                  <div className="pt-4 border-t border-gray-700">
                     {/* Actions pour grands écrans */}
                     <div className="hidden md:flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
                       <Button

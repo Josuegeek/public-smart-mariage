@@ -221,8 +221,8 @@ function GuestsListPage() {
     return (
       <DashboardLayout>
         <div className="container mx-auto px-4 py-8">
-          <Card>
-            <p className="text-red-600">{error || 'Événement non trouvé'}</p>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+            <p className="text-red-400">{error || 'Événement non trouvé'}</p>
             <Link to="/events" className="mt-4 inline-block">
               <Button variant="primary">Retour aux événements</Button>
             </Link>
@@ -238,16 +238,16 @@ function GuestsListPage() {
         <div className="mb-6">
           <Link
             to={`/events/${eventId}`}
-            className="text-primary-600 hover:text-primary-700 flex items-center gap-2 mb-4"
+            className="text-purple-400 hover:text-purple-300 flex items-center gap-2 mb-4 transition-colors"
           >
             ← Retour à l'événement
           </Link>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <h1 className="text-3xl font-bold text-white mb-2">
                 Invités - {event.title}
               </h1>
-              <p className="text-gray-600">
+              <p className="text-gray-300">
                 {guests.length} invité{guests.length > 1 ? 's' : ''}
               </p>
             </div>
@@ -262,32 +262,32 @@ function GuestsListPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Total</p>
-              <p className="text-2xl font-bold text-gray-900">{guests.length}</p>
+              <p className="text-sm text-gray-300">Total</p>
+              <p className="text-2xl font-bold text-white">{guests.length}</p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Confirmés</p>
-              <p className="text-2xl font-bold text-blue-600">
+              <p className="text-sm text-gray-300">Confirmés</p>
+              <p className="text-2xl font-bold text-blue-400">
                 {guests.filter(g => g.confirmed).length}
               </p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Non confirmés</p>
-              <p className="text-2xl font-bold text-amber-600">
+              <p className="text-sm text-gray-300">Non confirmés</p>
+              <p className="text-2xl font-bold text-amber-400">
                 {guests.filter(g => !g.confirmed).length}
               </p>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
-              <p className="text-sm text-gray-600">Entrés</p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-sm text-gray-300">Entrés</p>
+              <p className="text-2xl font-bold text-green-400">
                 {guests.filter(g => g.has_entered).length}
               </p>
             </div>
@@ -300,10 +300,10 @@ function GuestsListPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-lg p-8 max-w-md w-full"
+              className="bg-white/60 backdrop-blur-md border border-gray-700/50 rounded-lg p-8 max-w-md w-full"
             >
               <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                <h3 className="text-2xl font-bold text-white mb-2">
                   QR Code - {selectedGuest.full_name}
                 </h3>
                 <div className="flex justify-center mb-4">
@@ -313,7 +313,7 @@ function GuestsListPage() {
                     level="H"
                   />
                 </div>
-                <p className="text-sm text-gray-600 mb-4">
+                <p className="text-sm text-gray-300 mb-4">
                   {generateQRCodeUrl(selectedGuest.invitation[0].token)}
                 </p>
                 <Button
@@ -329,14 +329,14 @@ function GuestsListPage() {
         )}
 
         {guests.length === 0 ? (
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="text-center py-12">
-              <FaUsers className="text-6xl text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <FaUsers className="text-6xl text-gray-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">
                 Aucun invité pour le moment
               </h3>
-              <p className="text-gray-600 mb-6">
-                Ajoutez vos premiers invités pour commencer
+              <p className="text-gray-400 mb-6">
+                Commencez par ajouter des invités à votre événement
               </p>
               <Link to={`/events/${eventId}/guests/new`}>
                 <Button variant="primary">
@@ -347,33 +347,33 @@ function GuestsListPage() {
             </div>
           </Card>
         ) : (
-          <div className="bg-white h-max rounded-lg shadow overflow-y-visible">
+          <div className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 rounded-lg h-max overflow-y-visible">
             <div className="overflow-x-auto overflow-y-visible">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <table className="min-w-full divide-y divide-gray-700">
+                <thead className="bg-gray-800/50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Actions
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Noms
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Téléphone
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Table
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Confirmation / Entrée
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-gray-800/30 divide-y divide-gray-700">
                           {guests.map((guest) => (
                             <tr 
                               key={guest.id} 
-                              className="hover:bg-gray-50 cursor-pointer active:bg-gray-100 touch-manipulation relative"
+                              className="hover:bg-gray-700/50 cursor-pointer active:bg-gray-600/50 touch-manipulation relative"
                               onClick={(e) => {
                                 // Ne pas ouvrir les détails si on clique sur le menu
                                 const target = e.target
@@ -388,7 +388,7 @@ function GuestsListPage() {
                         <div className="hidden md:flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
                           <button
                             onClick={() => handleShowQRCode(guest)}
-                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            className="p-2 text-purple-400 hover:bg-purple-900/50 rounded-lg transition-colors"
                             title="Voir QR Code"
                           >
                             <FaQrcode className="text-lg" />
@@ -396,7 +396,7 @@ function GuestsListPage() {
                           {guest.phone && (
                             <button
                               onClick={() => handleSendWhatsApp(guest)}
-                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                              className="p-2 text-green-400 hover:bg-green-900/50 rounded-lg transition-colors"
                               title="Envoyer via WhatsApp"
                             >
                               <FaWhatsapp className="text-lg" />
@@ -404,14 +404,14 @@ function GuestsListPage() {
                           )}
                           <Link
                             to={`/events/${eventId}/guests/${guest.id}/edit`}
-                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                            className="p-2 text-purple-400 hover:bg-purple-900/50 rounded-lg transition-colors"
                             title="Modifier"
                           >
                             <FaEdit className="text-lg" />
                           </Link>
                           <button
                             onClick={() => handleDelete(guest.id)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            className="p-2 text-red-400 hover:bg-red-900/50 rounded-lg transition-colors"
                             title="Supprimer"
                           >
                             <FaTrash className="text-lg" />
@@ -429,7 +429,7 @@ function GuestsListPage() {
                               setSelectedGuestForActions(guest)
                               setShowActionModal(true)
                             }}
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors action-menu-button relative z-30"
+                            className="p-2 text-gray-400 hover:bg-gray-700 rounded-lg transition-colors action-menu-button relative z-30"
                             title="Actions"
                           >
                             <FaEllipsisV className="text-lg" />
@@ -437,40 +437,40 @@ function GuestsListPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-white">
                           {guest.full_name}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-600">
+                        <div className="text-sm text-gray-400">
                           {guest.phone || '-'}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-600">
+                        <div className="text-sm text-gray-400">
                           {guest.table?.name || '-'}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex flex-col gap-1">
                           {guest.confirmed ? (
-                            <span className="flex items-center gap-1 text-blue-600 text-xs">
+                            <span className="flex items-center gap-1 text-blue-400 text-xs">
                               <FaCheckCircle />
                               <span>Confirmé</span>
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 text-gray-400 text-xs">
+                            <span className="flex items-center gap-1 text-gray-500 text-xs">
                               <FaTimesCircle />
                               <span>Non confirmé</span>
                             </span>
                           )}
                           {guest.has_entered ? (
-                            <span className="flex items-center gap-1 text-green-600 text-xs">
+                            <span className="flex items-center gap-1 text-green-400 text-xs">
                               <FaCheckCircle />
                               <span>Entré</span>
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 text-gray-400 text-xs">
+                            <span className="flex items-center gap-1 text-gray-500 text-xs">
                               <FaTimesCircle />
                               <span>Non entré</span>
                             </span>
@@ -503,17 +503,17 @@ function GuestsListPage() {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  className="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+                  className="bg-gray-800/90 backdrop-blur-md border border-gray-700/50 rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl shadow-purple-500/25"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">Détails de l'invité</h2>
+                    <h2 className="text-2xl font-bold text-white">Détails de l'invité</h2>
                     <button
                       onClick={() => {
                         setShowGuestDetails(false)
                         setGuestDetails(null)
                       }}
-                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                      className="text-gray-400 hover:text-gray-300 transition-colors"
                     >
                       <FaTimes className="text-xl" />
                     </button>
@@ -526,48 +526,48 @@ function GuestsListPage() {
                   ) : guestDetails ? (
                     <div className="space-y-6">
                       {/* Informations de base */}
-                      <Card>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4">Informations</h3>
+                      <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+                        <h3 className="text-lg font-bold text-white mb-4">Informations</h3>
                         <div className="space-y-3">
                           <div className="flex items-center gap-3">
-                            <FaUsers className="text-primary-600" />
+                            <FaUsers className="text-purple-400" />
                             <div>
-                              <p className="text-sm text-gray-600">Nom complet</p>
-                              <p className="font-medium text-gray-900">{guestDetails.full_name}</p>
+                              <p className="text-sm text-gray-400">Nom complet</p>
+                              <p className="font-medium text-white">{guestDetails.full_name}</p>
                             </div>
                           </div>
                           {guestDetails.phone && (
                             <div className="flex items-center gap-3">
-                              <FaPhone className="text-primary-600" />
+                              <FaPhone className="text-purple-400" />
                               <div>
-                                <p className="text-sm text-gray-600">Téléphone</p>
-                                <p className="font-medium text-gray-900">{guestDetails.phone}</p>
+                                <p className="text-sm text-gray-400">Téléphone</p>
+                                <p className="font-medium text-white">{guestDetails.phone}</p>
                               </div>
                             </div>
                           )}
                           {guestDetails.table && (
                             <div className="flex items-center gap-3">
-                              <FaTable className="text-primary-600" />
+                              <FaTable className="text-purple-400" />
                               <div>
-                                <p className="text-sm text-gray-600">Table assignée</p>
-                                <p className="font-medium text-gray-900">{guestDetails.table.name}</p>
+                                <p className="text-sm text-gray-400">Table assignée</p>
+                                <p className="font-medium text-white">{guestDetails.table.name}</p>
                               </div>
                             </div>
                           )}
                           <div className="flex items-center gap-3">
-                            <FaCheckCircle className={guestDetails.confirmed ? 'text-blue-600' : 'text-gray-400'} />
+                            <FaCheckCircle className={guestDetails.confirmed ? 'text-blue-400' : 'text-gray-500'} />
                             <div>
-                              <p className="text-sm text-gray-600">Confirmation</p>
-                              <p className={`font-medium ${guestDetails.confirmed ? 'text-blue-600' : 'text-gray-500'}`}>
+                              <p className="text-sm text-gray-400">Confirmation</p>
+                              <p className={`font-medium ${guestDetails.confirmed ? 'text-blue-400' : 'text-gray-500'}`}>
                                 {guestDetails.confirmed ? 'Confirmé' : 'Non confirmé'}
                               </p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
-                            <FaCheckCircle className={guestDetails.has_entered ? 'text-green-600' : 'text-gray-400'} />
+                            <FaCheckCircle className={guestDetails.has_entered ? 'text-green-400' : 'text-gray-500'} />
                             <div>
-                              <p className="text-sm text-gray-600">Entrée</p>
-                              <p className={`font-medium ${guestDetails.has_entered ? 'text-green-600' : 'text-gray-500'}`}>
+                              <p className="text-sm text-gray-400">Entrée</p>
+                              <p className={`font-medium ${guestDetails.has_entered ? 'text-green-400' : 'text-gray-500'}`}>
                                 {guestDetails.has_entered ? 'Entré' : 'Non entré'}
                               </p>
                             </div>
@@ -577,23 +577,23 @@ function GuestsListPage() {
 
                       {/* Choix de menus */}
                       {Object.keys(guestDetails.menusByCategory || {}).length > 0 ? (
-                        <Card>
-                          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                            <FaUtensils className="text-primary-600" />
+                        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+                          <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <FaUtensils className="text-purple-400" />
                             Menus choisis
                           </h3>
                           <div className="space-y-4">
                             {Object.entries(guestDetails.menusByCategory).map(([categoryName, menus]) => (
                               <div key={categoryName}>
-                                <h4 className="font-semibold text-gray-700 mb-2">{categoryName}</h4>
+                                <h4 className="font-semibold text-gray-300 mb-2">{categoryName}</h4>
                                 <div className="space-y-2">
                                   {menus.map((menu) => (
                                     <div
                                       key={menu.id}
-                                      className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg"
+                                      className="flex items-center gap-2 p-2 bg-gray-700/50 rounded-lg"
                                     >
-                                      <FaCheckCircle className="text-green-600" />
-                                      <span className="text-gray-900">{menu.name}</span>
+                                      <FaCheckCircle className="text-green-400" />
+                                      <span className="text-white">{menu.name}</span>
                                     </div>
                                   ))}
                                 </div>
@@ -602,18 +602,18 @@ function GuestsListPage() {
                           </div>
                         </Card>
                       ) : (
-                        <Card>
+                        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
                           <div className="text-center py-6">
-                            <FaUtensils className="text-4xl text-gray-300 mx-auto mb-3" />
-                            <p className="text-gray-600">Aucun menu sélectionné</p>
+                            <FaUtensils className="text-4xl text-gray-500 mx-auto mb-3" />
+                            <p className="text-gray-400">Aucun menu sélectionné</p>
                           </div>
                         </Card>
                       )}
 
                       {/* QR Code */}
                       {guestDetails.invitation && guestDetails.invitation.length > 0 && (
-                        <Card>
-                          <h3 className="text-lg font-bold text-gray-900 mb-4">QR Code</h3>
+                        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+                          <h3 className="text-lg font-bold text-white mb-4">QR Code</h3>
                           <div className="flex justify-center">
                             <QRCodeSVG
                               value={generateQRCodeUrl(guestDetails.invitation[0].token)}
@@ -621,15 +621,15 @@ function GuestsListPage() {
                               level="H"
                             />
                           </div>
-                          <p className="text-xs text-gray-500 text-center mt-2">
+                          <p className="text-xs text-gray-400 text-center mt-2">
                             {generateQRCodeUrl(guestDetails.invitation[0].token)}
                           </p>
                         </Card>
                       )}
 
                       {/* Actions */}
-                      <Card>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4">Actions</h3>
+                      <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+                        <h3 className="text-lg font-bold text-white mb-4">Actions</h3>
                         <div className="grid grid-cols-2 gap-3">
                           <button
                             onClick={() => {
@@ -638,7 +638,7 @@ function GuestsListPage() {
                                 handleShowQRCode(guest)
                               }
                             }}
-                            className="flex items-center justify-center gap-2 px-4 py-3 bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors"
+                            className="flex items-center justify-center gap-2 px-4 py-3 bg-purple-900/50 text-purple-400 rounded-lg hover:bg-purple-900/70 transition-colors"
                           >
                             <FaQrcode className="text-lg" />
                             <span>QR Code</span>
@@ -651,7 +651,7 @@ function GuestsListPage() {
                                   handleSendWhatsApp(guest)
                                 }
                               }}
-                              className="flex items-center justify-center gap-2 px-4 py-3 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors"
+                              className="flex items-center justify-center gap-2 px-4 py-3 bg-green-900/50 text-green-400 rounded-lg hover:bg-green-900/70 transition-colors"
                             >
                               <FaWhatsapp className="text-lg" />
                               <span>WhatsApp</span>
@@ -659,7 +659,7 @@ function GuestsListPage() {
                           )}
                           <Link
                             to={`/events/${eventId}/guests/${guestDetails.id}/edit`}
-                            className="flex items-center justify-center gap-2 px-4 py-3 bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors"
+                            className="flex items-center justify-center gap-2 px-4 py-3 bg-purple-900/50 text-purple-400 rounded-lg hover:bg-purple-900/70 transition-colors"
                           >
                             <FaEdit className="text-lg" />
                             <span>Modifier</span>
@@ -672,7 +672,7 @@ function GuestsListPage() {
                                 setGuestDetails(null)
                               }
                             }}
-                            className="flex items-center justify-center gap-2 px-4 py-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                            className="flex items-center justify-center gap-2 px-4 py-3 bg-red-900/50 text-red-400 rounded-lg hover:bg-red-900/70 transition-colors"
                           >
                             <FaTrash className="text-lg" />
                             <span>Supprimer</span>

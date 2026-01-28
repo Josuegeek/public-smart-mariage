@@ -213,31 +213,31 @@ function AllInvitationsPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-          <Card dark>
+          <Card dark className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-lg shadow-purple-500/10 hover:shadow-purple-500/20 transition-all duration-300">
             <div className="text-center">
               <p className="text-sm text-gray-300">Total</p>
               <p className="text-2xl font-bold text-white">{stats.total}</p>
             </div>
           </Card>
-          <Card dark>
+          <Card dark className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-lg shadow-blue-500/10 hover:shadow-blue-500/20 transition-all duration-300">
             <div className="text-center">
               <p className="text-sm text-gray-300">Confirmés</p>
               <p className="text-2xl font-bold text-blue-400">{stats.confirmed}</p>
             </div>
           </Card>
-          <Card dark>
+          <Card dark className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-lg shadow-amber-500/10 hover:shadow-amber-500/20 transition-all duration-300">
             <div className="text-center">
               <p className="text-sm text-gray-300">Non confirmés</p>
               <p className="text-2xl font-bold text-amber-400">{stats.notConfirmed}</p>
             </div>
           </Card>
-          <Card dark>
+          <Card dark className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-lg shadow-green-500/10 hover:shadow-green-500/20 transition-all duration-300">
             <div className="text-center">
               <p className="text-sm text-gray-300">Entrés</p>
               <p className="text-2xl font-bold text-green-400">{stats.entered}</p>
             </div>
           </Card>
-          <Card dark>
+          <Card dark className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-lg shadow-amber-500/10 hover:shadow-amber-500/20 transition-all duration-300">
             <div className="text-center">
               <p className="text-sm text-gray-300">Non entrés</p>
               <p className="text-2xl font-bold text-amber-400">{stats.notEntered}</p>
@@ -246,9 +246,9 @@ function AllInvitationsPage() {
         </div>
 
         {filteredInvitations.length === 0 ? (
-          <Card dark>
+          <Card dark className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="text-center py-12">
-              <FaQrcode className="text-6xl text-gray-600 mx-auto mb-4" />
+              <FaQrcode className="text-6xl text-gray-500 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-white mb-2">
                 Aucune invitation pour le moment
               </h3>
@@ -256,7 +256,7 @@ function AllInvitationsPage() {
                 Les invitations sont créées automatiquement lors de l'ajout d'invités
               </p>
               <Link to="/events" className="inline-block">
-                <div className="flex items-center gap-2 text-purple-400 hover:text-purple-300">
+                <div className="flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors">
                   <FaCalendarAlt />
                   <span>Voir les événements</span>
                 </div>
@@ -268,7 +268,7 @@ function AllInvitationsPage() {
             {filteredInvitations.map((invitation) => (
               <Card 
                 key={invitation.id} 
-                className="hover:shadow-xl transition-all duration-300 cursor-pointer bg-gray-800/50 backdrop-blur-sm border border-gray-700/50"
+                className="hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 cursor-pointer bg-gray-800/80 backdrop-blur-md border border-gray-700/50 hover:border-purple-500/30"
                 onClick={() => handleViewGuestDetails(invitation)}
               >
                 <div className="space-y-4">

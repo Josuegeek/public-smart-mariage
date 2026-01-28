@@ -106,14 +106,14 @@ function TablesListPage() {
           <div className="flex items-center gap-4">
             <Link
               to={`/events/${eventId}`}
-              className="text-gray-600 hover:text-gray-900 transition-colors"
+              className="text-gray-400 hover:text-purple-400 transition-colors"
             >
               <FaArrowLeft className="text-xl" />
             </Link>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Gestion des Tables</h1>
+              <h1 className="text-3xl font-bold text-white">Gestion des Tables</h1>
               {event && (
-                <p className="text-gray-600 mt-1">{event.title}</p>
+                <p className="text-gray-300 mt-1">{event.title}</p>
               )}
             </div>
           </div>
@@ -129,39 +129,39 @@ function TablesListPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-primary-100 rounded-lg">
-                <FaTable className="text-primary-600 text-xl" />
+              <div className="p-3 bg-purple-900/50 rounded-lg">
+                <FaTable className="text-purple-400 text-xl" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Tables</p>
-                <p className="text-2xl font-bold text-gray-900">{tables.length}</p>
+                <p className="text-sm text-gray-300">Total des tables</p>
+                <p className="text-2xl font-bold text-white">{tables.length}</p>
               </div>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-secondary-100 rounded-lg">
-                <FaUsers className="text-secondary-600 text-xl" />
+              <div className="p-3 bg-blue-900/50 rounded-lg">
+                <FaUsers className="text-blue-400 text-xl" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Invités Assignés</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-gray-300">Total d'invités</p>
+                <p className="text-2xl font-bold text-white">
                   {Object.values(guestsCount).reduce((sum, count) => sum + count, 0)}
                 </p>
               </div>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <FaTable className="text-green-600 text-xl" />
+              <div className="p-3 bg-green-900/50 rounded-lg">
+                <FaTable className="text-green-400 text-xl" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Tables Utilisées</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {Object.keys(guestsCount).length}
+                <p className="text-sm text-gray-300">Places moyennes</p>
+                <p className="text-2xl font-bold text-white">
+                  {tables.length > 0 ? Math.round(Object.values(guestsCount).reduce((sum, count) => sum + count, 0) / tables.length) : 0}
                 </p>
               </div>
             </div>
@@ -170,20 +170,20 @@ function TablesListPage() {
 
         {/* Liste des tables */}
         {tables.length === 0 ? (
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="text-center py-12">
-              <FaTable className="text-6xl text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Aucune table créée
+              <FaTable className="text-6xl text-gray-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Aucune table pour le moment
               </h3>
-              <p className="text-gray-600 mb-6">
-                Commencez par créer votre première table pour organiser vos invités.
+              <p className="text-gray-400 mb-6">
+                Commencez par créer des tables pour organiser vos invités
               </p>
               {(isOrganizer || isSuperAdmin) && (
                 <Link to={`/events/${eventId}/tables/new`}>
                   <Button variant="primary">
                     <FaPlus className="mr-2" />
-                    Créer une Table
+                    Créer une table
                   </Button>
                 </Link>
               )}
@@ -198,16 +198,16 @@ function TablesListPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card className="hover:shadow-lg transition-shadow">
+                <Card className="hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-primary-100 rounded-lg">
-                        <FaTable className="text-primary-600" />
+                      <div className="p-2 bg-purple-900/50 rounded-lg">
+                        <FaTable className="text-purple-400 text-xl" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-gray-900">{table.name}</h3>
+                        <h3 className="text-lg font-bold text-white">{table.name}</h3>
                         {table.capacity && (
-                          <p className="text-sm text-gray-600">
+                          <p className="text-sm text-gray-400">
                             Capacité: {table.capacity} places
                           </p>
                         )}
@@ -216,13 +216,13 @@ function TablesListPage() {
                     {(isOrganizer || isSuperAdmin) && (
                       <div className="flex gap-2">
                         <Link to={`/events/${eventId}/tables/${table.id}/edit`}>
-                          <button className="p-2 text-gray-600 hover:text-primary-600 transition-colors">
+                          <button className="p-2 text-gray-400 hover:text-purple-400 transition-colors">
                             <FaEdit />
                           </button>
                         </Link>
                         <button
                           onClick={() => handleDelete(table.id)}
-                          className="p-2 text-gray-600 hover:text-red-600 transition-colors"
+                          className="p-2 text-gray-400 hover:text-red-400 transition-colors"
                         >
                           <FaTrash />
                         </button>
@@ -232,16 +232,16 @@ function TablesListPage() {
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">Invités assignés</span>
-                      <span className="font-semibold text-gray-900">
+                      <span className="text-gray-400">Invités assignés</span>
+                      <span className="font-semibold text-white">
                         {guestsCount[table.id] || 0}
                         {table.capacity && ` / ${table.capacity}`}
                       </span>
                     </div>
                     {table.capacity && (
-                      <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div className="w-full bg-gray-700 rounded-full h-2">
                         <div
-                          className="bg-primary-600 h-2 rounded-full transition-all"
+                          className="bg-purple-500 h-2 rounded-full transition-all"
                           style={{
                             width: `${Math.min(
                               ((guestsCount[table.id] || 0) / table.capacity) * 100,

@@ -201,7 +201,7 @@ function AllGuestsPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-gray-800/90 backdrop-blur-md border border-gray-700/50 rounded-xl p-8 max-w-md w-full shadow-2xl shadow-purple-500/25"
+              className="bg-gray-100/90 backdrop-blur-md border border-gray-700/50 rounded-xl p-8 max-w-md w-full"
             >
               <div className="text-center">
                 <h3 className="text-2xl font-bold text-white mb-2">

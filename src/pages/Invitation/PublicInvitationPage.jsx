@@ -256,8 +256,8 @@ function PublicInvitationPage() {
             transition={{ delay: 0.2 }}
             className="text-center"
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Smart Invitation</h2>
-            <div className="text-lg text-gray-600 min-h-[2rem] flex items-center justify-center">
+            <h2 className="text-2xl font-bold text-white mb-2">Smart Invitation</h2>
+            <div className="text-lg text-gray-300 min-h-[2rem] flex items-center justify-center">
               <AnimatePresence mode="wait">
                 <motion.p
                   key={currentLoadingText}
@@ -281,11 +281,17 @@ function PublicInvitationPage() {
 
   if (error || !invitation) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-amber-50 flex items-center justify-center px-4">
-        <Card>
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900 flex items-center justify-center px-4">
+        {/* Effets lumineux */}
+        <div className="absolute inset-0">
+          <div className="absolute top-20 left-20 w-64 h-64 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-20 right-20 w-64 h-64 bg-pink-500/10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        </div>
+        
+        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-2xl shadow-purple-500/25 relative z-10">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Invitation invalide</h1>
-            <p className="text-gray-600">{error || 'Cette invitation n\'existe pas ou a expiré.'}</p>
+            <h1 className="text-2xl font-bold text-white mb-4">Invitation invalide</h1>
+            <p className="text-gray-300">{error || 'Cette invitation n\'existe pas ou a expiré.'}</p>
           </div>
         </Card>
       </div>
@@ -332,9 +338,9 @@ function PublicInvitationPage() {
   }
 
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-screen relative bg-gray-900">
       <style>{fontStyles}</style>
-      {/* Background flouté */}
+      {/* Background flouté avec effets lumineux */}
       <div className="fixed inset-0 z-0">
         {event?.room_image && (
           <img
@@ -343,12 +349,19 @@ function PublicInvitationPage() {
             className="w-full h-full object-cover"
           />
         )}
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-purple-900/40 to-black/80 backdrop-blur-sm"></div>
+        
+        {/* Effets lumineux animés */}
+        <div className="absolute inset-0">
+          <div className="absolute top-20 left-20 w-96 h-96 bg-purple-500/20 rounded-full filter blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-20 right-20 w-96 h-96 bg-pink-500/20 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+          <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-blue-500/10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '4s' }}></div>
+        </div>
       </div>
 
       {/* Contenu */}
       <div className="relative z-10">
-        <div className="bg-gradient-to-br from-blue-50 via-white to-amber-50 shadow-md">
+        <div className="bg-gradient-to-br from-gray-800/80 via-purple-900/20 to-gray-800/80 shadow-md backdrop-blur-sm">
           {/* Hero Section avec image */}
           {event?.couple_image && (
             <div className="relative h-96 overflow-hidden">
@@ -372,11 +385,11 @@ function PublicInvitationPage() {
         <div className="container mx-auto px-4 py-12 max-w-4xl">
           {/* Confirmation de présence */}
           {invitation?.guest && (
-            <Card className="mb-8 bg-white/70 backdrop-blur-md">
+            <Card className="mb-8 bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-2" style={{ fontFamily: "'GreatVibes', cursive" }}>Confirmez votre présence</h2>
-                  <p className="text-gray-900" style={{ fontFamily: "'GreatVibes', cursive" }}>
+                  <h2 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'GreatVibes', cursive" }}>Confirmez votre présence</h2>
+                  <p className="text-gray-300" style={{ fontFamily: "'GreatVibes', cursive" }}>
                     {invitation.guest.confirmed
                       ? '✅ Vous avez confirmé votre présence. Nous avons hâte de vous voir !'
                       : 'Merci de confirmer votre présence pour nous aider à mieux organiser l\'événement.'}
@@ -715,9 +728,9 @@ function PublicInvitationPage() {
           </Card>
 
           {/* QR Code */}
-          <Card className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "'GreatVibes', cursive" }}>Votre QR Code</h2>
-            <p className="text-gray-600 mb-6" style={{ fontFamily: "'GreatVibes', cursive" }}>
+          <Card className="text-center bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+            <h2 className="text-2xl font-bold text-white mb-4" style={{ fontFamily: "'GreatVibes', cursive" }}>Votre QR Code</h2>
+            <p className="text-gray-300 mb-6" style={{ fontFamily: "'GreatVibes', cursive" }}>
               Présentez ce code à l'entrée de l'événement
             </p>
             <div className="flex justify-center mb-4">
@@ -727,7 +740,7 @@ function PublicInvitationPage() {
                 level="H"
               />
             </div>
-            <p className="text-sm text-gray-500" style={{ fontFamily: "cursive" }}>
+            <p className="text-sm text-gray-400" style={{ fontFamily: "cursive" }}>
               {guest.full_name}
             </p>
           </Card>

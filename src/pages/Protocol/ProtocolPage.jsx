@@ -289,8 +289,8 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
   if (error || !event) {
     const errorContent = (
       <div className="container mx-auto px-4 py-8">
-        <Card>
-          <p className="text-red-600">{error || 'Événement non trouvé'}</p>
+        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <p className="text-red-400">{error || 'Événement non trouvé'}</p>
           <Link to="/events" className="mt-4 inline-block">
             <Button variant="primary">Retour aux événements</Button>
           </Link>
@@ -470,23 +470,23 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
         ) : activeTab === 'tables' ? (
           <div className="space-y-6">
             {filteredTables.map((table) => (
-              <Card key={table.id} className="overflow-hidden">
-                <div className="bg-gradient-to-r from-primary-50 to-secondary-50 px-6 py-4 border-b border-primary-200">
+              <Card key={table.id} className="overflow-hidden bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+                <div className="bg-gradient-to-r from-purple-900/30 to-blue-900/30 px-6 py-4 border-b border-purple-500/30">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <FaTable className="text-primary-600" />
+                      <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                        <FaTable className="text-purple-400" />
                         Table {table.name}
                       </h2>
                       {table.capacity && (
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="text-sm text-gray-400 mt-1">
                           Capacité : {table.capacity} places
                         </p>
                       )}
                     </div>
                     <div className="text-right">
-                      <p className="text-sm text-gray-600">Invités</p>
-                      <p className="text-xl font-bold text-gray-900">
+                      <p className="text-sm text-gray-400">Invités</p>
+                      <p className="text-xl font-bold text-white">
                         {table.guests?.length || 0}
                       </p>
                     </div>
@@ -496,7 +496,7 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
                 <div className="p-6">
                   {/* Services par catégorie */}
                   <div className="mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                       <FaChartBar className="text-primary-600" />
                       Services par Catégorie
                     </h3>
@@ -656,10 +656,10 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
         ) : activeTab === 'guests' ? (
           /* Onglet Invités */
           <div className="space-y-6">
-            <Card>
+            <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
               <div className="p-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                  <FaUsers className="text-primary-600" />
+                <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+                  <FaUsers className="text-purple-400" />
                   Liste des Invités
                 </h2>
 

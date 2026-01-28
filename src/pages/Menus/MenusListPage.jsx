@@ -323,36 +323,36 @@ function MenusListPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-primary-100 rounded-lg">
-                <FaWineBottle className="text-primary-600 text-xl" />
+              <div className="p-3 bg-purple-900/50 rounded-lg">
+                <FaWineBottle className="text-purple-400 text-xl" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Catégories</p>
-                <p className="text-2xl font-bold text-gray-900">{categories.length}</p>
+                <p className="text-sm text-gray-300">Catégories</p>
+                <p className="text-2xl font-bold text-white">{categories.length}</p>
               </div>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-blue-500/25">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-secondary-100 rounded-lg">
-                <FaUtensils className="text-secondary-600 text-xl" />
+              <div className="p-3 bg-blue-900/50 rounded-lg">
+                <FaUtensils className="text-blue-400 text-xl" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Menus</p>
-                <p className="text-2xl font-bold text-gray-900">{totalMenus}</p>
+                <p className="text-sm text-gray-300">Total menus</p>
+                <p className="text-2xl font-bold text-white">{totalMenus}</p>
               </div>
             </div>
           </Card>
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-green-500/25">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <FaCheckCircle className="text-green-600 text-xl" />
+              <div className="p-3 bg-green-900/50 rounded-lg">
+                <FaCheckCircle className="text-green-400 text-xl" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Menus Actifs</p>
-                <p className="text-2xl font-bold text-gray-900">{activeMenus}</p>
+                <p className="text-sm text-gray-300">Menus actifs</p>
+                <p className="text-2xl font-bold text-white">{activeMenus}</p>
               </div>
             </div>
           </Card>
@@ -360,13 +360,13 @@ function MenusListPage() {
 
         {/* Liste des catégories et menus */}
         {categories.length === 0 ? (
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="text-center py-12">
-              <FaWineBottle className="text-6xl text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Aucune catégorie disponible
+              <FaWineBottle className="text-6xl text-gray-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Aucune catégorie de menu
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-gray-400">
                 Les catégories de menus n'ont pas été initialisées. Veuillez contacter l'administrateur.
               </p>
             </div>
@@ -382,10 +382,10 @@ function MenusListPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: categoryIndex * 0.1 }}
                 >
-                  <Card>
+                  <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-primary-100 rounded-lg">
+                        <div className="p-2 bg-purple-900/50 rounded-lg">
                           {(() => {
                             const IconComponent = getCategoryIcon(category.name)
                             return <IconComponent className="text-primary-600" />
@@ -713,10 +713,10 @@ function MenusListPage() {
 
                       <div className="space-y-2">
                         {menuGuests.map((guest) => (
-                          <Card key={guest.id} className="hover:shadow-md transition-shadow">
+                          <Card key={guest.id} className="hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-4 flex-1">
-                                <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
+                                <div className="w-10 h-10 bg-purple-900/50 rounded-full flex items-center justify-center">
                                   <span className="text-primary-600 font-semibold">
                                     {guest.full_name.charAt(0).toUpperCase()}
                                   </span>

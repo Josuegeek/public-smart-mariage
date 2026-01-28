@@ -174,8 +174,8 @@ function ProtocolMembersPage() {
     return (
       <DashboardLayout>
         <div className="container mx-auto px-4 py-8">
-          <Card>
-            <p className="text-red-600">{error || 'Événement non trouvé'}</p>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+            <p className="text-red-400">{error || 'Événement non trouvé'}</p>
             <Link to="/events" className="mt-4 inline-block">
               <Button variant="primary">Retour aux événements</Button>
             </Link>
@@ -216,8 +216,8 @@ function ProtocolMembersPage() {
 
         {/* Formulaire */}
         {showForm && (
-          <Card className="mb-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">
+          <Card className="mb-6 bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+            <h2 className="text-xl font-bold text-white mb-4">
               {editingMember ? 'Modifier le membre' : 'Nouveau membre'}
             </h2>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -280,16 +280,16 @@ function ProtocolMembersPage() {
 
         {/* Liste des membres */}
         {members.length === 0 ? (
-          <Card>
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
             <div className="text-center py-12">
-              <FaUsers className="text-6xl text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Aucun membre de protocole
+              <FaUsers className="text-6xl text-gray-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Aucun membre du protocole
               </h3>
-              <p className="text-gray-600 mb-6">
-                Ajoutez des membres pour qu'ils puissent gérer le service
+              <p className="text-gray-400 mb-6">
+                Ajoutez des membres du protocole pour gérer le service
               </p>
-              <Button variant="primary" onClick={() => setShowForm(true)}>
+              <Button onClick={() => setShowForm(true)}>
                 <FaPlus className="mr-2" />
                 Ajouter un membre
               </Button>
@@ -298,10 +298,10 @@ function ProtocolMembersPage() {
         ) : (
           <div className="space-y-4">
             {members.map((member) => (
-              <Card key={member.id} className="hover:shadow-md transition-shadow">
+              <Card key={member.id} className="hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                    <h3 className="text-lg font-semibold text-white mb-1">
                       {member.name}
                     </h3>
                     <div className="flex items-center gap-4">

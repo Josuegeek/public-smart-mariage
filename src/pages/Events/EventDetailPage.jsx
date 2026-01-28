@@ -100,13 +100,13 @@ function EventDetailPage() {
         <div className="mb-6">
           <Link
             to="/events"
-            className="text-primary-600 hover:text-primary-700 flex items-center gap-2 mb-4"
+            className="text-purple-400 hover:text-purple-300 flex items-center gap-2 mb-4 transition-colors"
           >
             <FaArrowLeft />
             Retour aux événements
           </Link>
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold text-gray-900">{event.title}</h1>
+            <h1 className="text-3xl font-bold text-white">{event.title}</h1>
             {(isOrganizer || isSuperAdmin) && (
               <div className="flex gap-3">
                 <Link to={`/events/${id}/edit`}>
@@ -129,7 +129,7 @@ function EventDetailPage() {
           <img
             src={event.cover_image || '/imgs/mariage-cover.jpg'}
             alt={event.title}
-            className="w-full h-64 md:h-96 object-cover rounded-lg shadow-lg"
+            className="w-full h-64 md:h-96 object-cover rounded-lg"
           />
         </motion.div>
 
@@ -137,24 +137,24 @@ function EventDetailPage() {
           {/* Colonne principale */}
           <div className="lg:col-span-2 space-y-6">
             {/* Informations principales */}
-            <Card>
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Informations</h2>
+            <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
+              <h2 className="text-2xl font-bold text-white mb-6">Informations</h2>
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <FaUser className="text-primary-600 mt-1" />
+                  <FaUser className="text-purple-400 mt-1" />
                   <div>
-                    <p className="text-sm text-gray-600">Mariés</p>
-                    <p className="text-lg font-semibold text-gray-900">
+                    <p className="text-sm text-gray-400">Mariés</p>
+                    <p className="text-lg font-semibold text-white">
                       {event.groom_name} & {event.bride_name}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <FaCalendarAlt className="text-primary-600 mt-1" />
+                  <FaCalendarAlt className="text-purple-400 mt-1" />
                   <div>
-                    <p className="text-sm text-gray-600">Date et heure</p>
-                    <p className="text-lg font-semibold text-gray-900">
+                    <p className="text-sm text-gray-400">Date et heure</p>
+                    <p className="text-lg font-semibold text-white">
                       {format(new Date(event.event_date), 'PPP à HH:mm', { locale: fr })}
                     </p>
                   </div>
@@ -162,31 +162,31 @@ function EventDetailPage() {
 
                 {event.location && (
                   <div className="flex items-start gap-3">
-                    <FaMapMarkerAlt className="text-primary-600 mt-1" />
+                    <FaMapMarkerAlt className="text-purple-400 mt-1" />
                     <div>
-                      <p className="text-sm text-gray-600">Lieu</p>
-                      <p className="text-lg font-semibold text-gray-900">{event.location}</p>
+                      <p className="text-sm text-gray-400">Lieu</p>
+                      <p className="text-lg font-semibold text-white">{event.location}</p>
                     </div>
                   </div>
                 )}
 
                 {event.room_address && (
                   <div className="flex items-start gap-3">
-                    <FaMapMarkerAlt className="text-primary-600 mt-1" />
+                    <FaMapMarkerAlt className="text-purple-400 mt-1" />
                     <div>
-                      <p className="text-sm text-gray-600">Adresse de la salle/lieu de mariage</p>
-                      <p className="text-lg font-semibold text-gray-900">{event.room_address}</p>
+                      <p className="text-sm text-gray-400">Adresse de la salle/lieu de mariage</p>
+                      <p className="text-lg font-semibold text-white">{event.room_address}</p>
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Statut</p>
+                  <p className="text-sm text-gray-400 mb-1">Statut</p>
                   <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    event.status === 'published' ? 'bg-green-100 text-green-800' :
-                    event.status === 'draft' ? 'bg-gray-100 text-gray-800' :
-                    event.status === 'completed' ? 'bg-blue-100 text-blue-800' :
-                    'bg-red-100 text-red-800'
+                    event.status === 'published' ? 'bg-green-900/50 text-green-300 border border-green-500/30' :
+                    event.status === 'draft' ? 'bg-gray-700/50 text-gray-300 border border-gray-500/30' :
+                    event.status === 'completed' ? 'bg-blue-900/50 text-blue-300 border border-blue-500/30' :
+                    'bg-red-900/50 text-red-300 border border-red-500/30'
                   }`}>
                     {event.status === 'published' ? 'Publié' :
                      event.status === 'draft' ? 'Brouillon' :
@@ -199,26 +199,26 @@ function EventDetailPage() {
 
             {/* Images */}
             {(event.couple_image || event.room_image) && (
-              <Card>
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Photos</h2>
+              <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
+                <h2 className="text-2xl font-bold text-white mb-6">Photos</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {event.couple_image && (
                     <div>
-                      <p className="text-sm text-gray-600 mb-2">Photo du couple</p>
+                      <p className="text-sm text-gray-400 mb-2">Photo du couple</p>
                       <img
                         src={event.couple_image}
                         alt="Couple"
-                        className="w-full h-64 object-cover rounded-lg"
+                        className="w-full h-64 object-cover rounded-lg shadow-lg"
                       />
                     </div>
                   )}
                   {event.room_image && (
                     <div>
-                      <p className="text-sm text-gray-600 mb-2">Photo de la salle/lieu de mariage</p>
+                      <p className="text-sm text-gray-400 mb-2">Photo de la salle/lieu de mariage</p>
                       <img
                         src={event.room_image}
                         alt="Salle/lieu de mariage"
-                        className="w-full h-64 object-cover rounded-lg"
+                        className="w-full h-64 object-cover rounded-lg shadow-lg"
                       />
                     </div>
                   )}
@@ -228,66 +228,66 @@ function EventDetailPage() {
 
             {/* Programme */}
             {event.program && (
-              <Card>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Programme</h2>
+              <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
+                <h2 className="text-2xl font-bold text-white mb-4">Programme</h2>
                 <div className="prose max-w-none">
-                  <p className="text-gray-700 whitespace-pre-line">{event.program}</p>
+                  <p className="text-gray-300 whitespace-pre-line">{event.program}</p>
                 </div>
               </Card>
             )}
 
             {/* Message de bienvenue */}
             {event.welcome_message && (
-              <Card>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Message de bienvenue</h2>
-                <p className="text-gray-700 whitespace-pre-line">{event.welcome_message}</p>
+              <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
+                <h2 className="text-2xl font-bold text-white mb-4">Message de bienvenue</h2>
+                <p className="text-gray-300 whitespace-pre-line">{event.welcome_message}</p>
               </Card>
             )}
           </div>
 
           {/* Sidebar - Statistiques */}
           <div className="space-y-6">
-            <Card>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Statistiques</h2>
+            <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
+              <h2 className="text-xl font-bold text-white mb-4">Statistiques</h2>
               {stats.loading ? (
                 <Loading size="sm" />
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FaUsers className="text-primary-600" />
-                      <span className="text-gray-600">Invités</span>
+                      <FaUsers className="text-purple-400" />
+                      <span className="text-gray-300">Invités</span>
                     </div>
-                    <span className="font-bold text-gray-900">{stats.totalGuests}</span>
+                    <span className="font-bold text-white">{stats.totalGuests}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FaQrcode className="text-primary-600" />
-                      <span className="text-gray-600">Invitations</span>
+                      <FaQrcode className="text-purple-400" />
+                      <span className="text-gray-300">Invitations</span>
                     </div>
-                    <span className="font-bold text-gray-900">{stats.totalInvitations}</span>
+                    <span className="font-bold text-white">{stats.totalInvitations}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FaCheckCircle className="text-green-600" />
-                      <span className="text-gray-600">Confirmations</span>
+                      <FaCheckCircle className="text-green-400" />
+                      <span className="text-gray-300">Confirmations</span>
                     </div>
-                    <span className="font-bold text-gray-900">{stats.confirmedGuests}</span>
+                    <span className="font-bold text-white">{stats.confirmedGuests}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FaUsers className="text-blue-600" />
-                      <span className="text-gray-600">Entrés</span>
+                      <FaUsers className="text-blue-400" />
+                      <span className="text-gray-300">Entrés</span>
                     </div>
-                    <span className="font-bold text-gray-900">{stats.guestsEntered}</span>
+                    <span className="font-bold text-white">{stats.guestsEntered}</span>
                   </div>
                 </div>
               )}
             </Card>
 
             {/* Actions rapides */}
-            <Card>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Actions rapides</h2>
+            <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
+              <h2 className="text-xl font-bold text-white mb-4">Actions rapides</h2>
               <div className="space-y-3">
                 <Link to={`/events/${id}/guests`} className="block">
                   <Button variant="outline" className="flex items-center justify-center w-full">
