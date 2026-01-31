@@ -6,7 +6,7 @@ const Loading = ({ size = 'md', className = '' }) => {
   }
 
   return (
-    <div className={`flex items-center justify-center ${className}`}>
+    <div className={`flex items-center justify-center ${className} `}>
       <div
         className={`${sizes[size]} border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin`}
       />

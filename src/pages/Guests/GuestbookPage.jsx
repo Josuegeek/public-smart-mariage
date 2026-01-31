@@ -45,7 +45,7 @@ const GuestbookPage = () => {
           <FaHeart className="text-6xl text-gray-300 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Erreur</h2>
           <p className="text-gray-600 mb-6">{error}</p>
-          <Button onClick={() => window.history.back()}>
+          <Button className='flex items-center' onClick={() => window.history.back()}>
             <FaArrowLeft className="mr-2" />
             Retour
           </Button>
@@ -69,10 +69,10 @@ const GuestbookPage = () => {
       </div>
 
       {/* En-tête */}
-      <div className="relative z-10 bg-white/70 backdrop-blur-sm shadow-sm border-b border-gray-200">
+      <div className="relative p-2 z-10 bg-white/70 backdrop-blur-sm shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"

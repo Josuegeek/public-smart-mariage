@@ -297,12 +297,12 @@ function MenusListPage() {
           <div className="flex items-center gap-4">
             <Link
               to={`/events/${eventId}`}
-              className="text-gray-600 hover:text-gray-900 transition-colors"
+              className="text-gray-200 hover:text-gray-300 transition-colors"
             >
               <FaArrowLeft className="text-xl" />
             </Link>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Gestion des Menus</h1>
+              <h1 className="text-3xl font-bold text-gray-100">Gestion des Menus</h1>
               {event && (
                 <p className="text-gray-600 mt-1">{event.title}</p>
               )}
@@ -323,7 +323,7 @@ function MenusListPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-purple-900/50 rounded-lg">
                 <FaWineBottle className="text-purple-400 text-xl" />
@@ -334,7 +334,7 @@ function MenusListPage() {
               </div>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-blue-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-900/50 rounded-lg">
                 <FaUtensils className="text-blue-400 text-xl" />
@@ -345,7 +345,7 @@ function MenusListPage() {
               </div>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-green-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-green-900/50 rounded-lg">
                 <FaCheckCircle className="text-green-400 text-xl" />
@@ -360,7 +360,7 @@ function MenusListPage() {
 
         {/* Liste des catégories et menus */}
         {categories.length === 0 ? (
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
             <div className="text-center py-12">
               <FaWineBottle className="text-6xl text-gray-500 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-white mb-2">
@@ -382,7 +382,7 @@ function MenusListPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: categoryIndex * 0.1 }}
                 >
-                  <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+                  <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-purple-900/50 rounded-lg">
@@ -392,8 +392,8 @@ function MenusListPage() {
                           })()}
                         </div>
                         <div>
-                          <h3 className="text-xl font-bold text-gray-900">{category.name}</h3>
-                          <p className="text-sm text-gray-600">
+                          <h3 className="text-xl font-bold text-gray-100">{category.name}</h3>
+                          <p className="text-sm text-gray-300">
                             {menus.length} menu{menus.length !== 1 ? 'x' : ''}
                           </p>
                         </div>
@@ -421,7 +421,7 @@ function MenusListPage() {
                         {menus.map((menu) => (
                           <div
                             key={menu.id}
-                            className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                            className="flex items-center justify-between p-3 border-2 border-gray-500 bg-gray-600 rounded-lg hover:bg-gray-700 transition-colors"
                           >
                             <div className="flex items-center gap-3 flex-1">
                               {
@@ -431,14 +431,14 @@ function MenusListPage() {
                                 })()
                               }
                               <div className="flex-1">
-                                <p className="font-medium text-gray-900">{menu.name}</p>
+                                <p className="font-medium text-gray-200 ">{menu.name}</p>
                                 <div className="flex items-center gap-3 mt-1">
                                   {menu.is_active ? (
                                     <span className="text-xs text-green-600 flex items-center gap-1">
                                       <FaCheckCircle /> Actif
                                     </span>
                                   ) : (
-                                    <span className="text-xs text-gray-500 flex items-center gap-1">
+                                    <span className="text-xs text-gray-800 flex items-center gap-1">
                                       <FaTimesCircle /> Inactif
                                     </span>
                                   )}
@@ -467,13 +467,13 @@ function MenusListPage() {
                                 </button>
                                 <button
                                   onClick={() => handleEditMenu(menu, category.id)}
-                                  className="p-2 text-gray-600 hover:text-primary-600 transition-colors"
+                                  className="p-2 text-gray-400 hover:text-primary-600 transition-colors"
                                 >
                                   <FaEdit />
                                 </button>
                                 <button
                                   onClick={() => handleDeleteMenu(menu.id, category.id)}
-                                  className="p-2 text-gray-600 hover:text-red-600 transition-colors"
+                                  className="p-2 text-gray-400 hover:text-red-600 transition-colors"
                                 >
                                   <FaTrash />
                                 </button>

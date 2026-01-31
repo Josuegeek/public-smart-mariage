@@ -41,6 +41,7 @@ const Input = forwardRef(({
           transition-all duration-200
           ${error ? 'border-red-500' : 'border-gray-300'}
           ${className}
+          bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-purple-500
         `}
         {...inputProps}
         {...props}

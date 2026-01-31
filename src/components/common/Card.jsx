@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 
-const Card = ({ children, className = '', hover = false, dark = false, ...props }) => {
+const Card = ({ children, className = '', hover = false, dark = true, ...props }) => {
   const baseStyles = dark 
     ? 'bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl shadow-lg p-6'
     : 'bg-white rounded-lg shadow-md p-6'

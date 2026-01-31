@@ -392,7 +392,7 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
         )}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-100 mb-2">
               Sécurité - {event.title}
             </h1>
             <p className="text-gray-600">
@@ -405,31 +405,31 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
       {/* Statistiques */}
       {statistics && (
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
               <p className="text-sm text-gray-300">Total invités</p>
               <p className="text-2xl font-bold text-white">{statistics.totalGuests}</p>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-green-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
               <p className="text-sm text-gray-300">Entrés</p>
               <p className="text-2xl font-bold text-green-400">{statistics.enteredGuests}</p>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-amber-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
             <div className="text-center">
               <p className="text-sm text-gray-300">Non entrés</p>
               <p className="text-2xl font-bold text-amber-400">{statistics.notEnteredGuests}</p>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-blue-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
               <p className="text-sm text-gray-300">Sortis</p>
               <p className="text-2xl font-bold text-blue-400">{statistics.exitLogs}</p>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
             <div className="text-center">
               <p className="text-sm text-gray-300">Actions</p>
               <p className="text-2xl font-bold text-purple-400">{statistics.totalActions}</p>
@@ -445,7 +445,7 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
             onClick={() => setActiveTab('scan')}
             className={`px-6 py-3 font-medium transition-colors ${activeTab === 'scan'
               ? 'border-b-2 border-primary-600 text-primary-600'
-              : 'text-gray-600 hover:text-gray-900'
+              : 'text-gray-600 hover:text-gray-600'
               }`}
           >
             <FaQrcode className="inline mr-2" />
@@ -455,7 +455,7 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
             onClick={() => setActiveTab('history')}
             className={`px-6 py-3 font-medium transition-colors ${activeTab === 'history'
               ? 'border-b-2 border-primary-600 text-primary-600'
-              : 'text-gray-600 hover:text-gray-900'
+              : 'text-gray-600 hover:text-gray-500'
               }`}
           >
             <FaHistory className="inline mr-2" />
@@ -465,7 +465,7 @@ function SecurityPage({ eventId: propEventId, member: propMember }) {
             onClick={() => setActiveTab('guests')}
             className={`px-6 py-3 font-medium transition-colors ${activeTab === 'guests'
               ? 'border-b-2 border-primary-600 text-primary-600'
-              : 'text-gray-600 hover:text-gray-900'
+              : 'text-gray-600 hover:text-gray-500'
               }`}
           >
             <FaUserCheck className="inline mr-2" />

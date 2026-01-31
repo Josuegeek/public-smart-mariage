@@ -258,7 +258,7 @@ const GuestbookManager = ({ eventId, eventData }) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
+      <div className="flex items-center justify-center py-12 bg-gray-800/80 backdrop-blur-md">
         <Loading size="lg" />
       </div>
     )
@@ -268,7 +268,7 @@ const GuestbookManager = ({ eventId, eventData }) => {
     <div className="space-y-6 z-50">
       {/* En-tête avec statistiques */}
       <Card className='bg-white/70 backdrop-blur-sm'>
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col md:flex-row items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <FaHeart className="text-3xl text-red-500" />
             <div>
@@ -339,7 +339,7 @@ const GuestbookManager = ({ eventId, eventData }) => {
           </div>
 
           {/* Filtres */}
-          <div className="flex gap-2">
+          <div className="flex gap-2 overflow-x-auto">
             <Button
               variant={filter === 'all' ? 'primary' : 'outline'}
               size="sm"

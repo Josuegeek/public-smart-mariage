@@ -228,7 +228,7 @@ function PublicInvitationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-amber-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-800/90 backdrop-blur-md flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -370,9 +370,9 @@ function PublicInvitationPage() {
                 alt={`${event.groom_name} & ${event.bride_name}`}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+              <div className="absolute w-full inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end justify-center">
                 <div className="container mx-auto px-4 pb-8 text-white">
-                  <h1 className="text-4xl md:text-5xl font-bold mb-2" style={{ fontFamily: "'AlexBrush', cursive" }}>
+                  <h1 className="text-4xl text-center md:text-5xl font-bold mb-2" style={{ fontFamily: "'AlexBrush', cursive" }}>
                     {event.groom_name} & {event.bride_name}
                   </h1>
                   <p className="text-xl" style={{ fontFamily: "'AlexBrush', cursive" }}>{event.title}</p>
@@ -728,8 +728,8 @@ function PublicInvitationPage() {
           </Card>
 
           {/* QR Code */}
-          <Card className="text-center bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
-            <h2 className="text-2xl font-bold text-white mb-4" style={{ fontFamily: "'GreatVibes', cursive" }}>Votre QR Code</h2>
+          <Card className="text-center bg-gray-100/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+            <h2 className="text-2xl font-bold text-black mb-4" style={{ fontFamily: "'GreatVibes', cursive" }}>Votre QR Code</h2>
             <p className="text-gray-300 mb-6" style={{ fontFamily: "'GreatVibes', cursive" }}>
               Présentez ce code à l'entrée de l'événement
             </p>
@@ -740,7 +740,7 @@ function PublicInvitationPage() {
                 level="H"
               />
             </div>
-            <p className="text-sm text-gray-400" style={{ fontFamily: "cursive" }}>
+            <p className="text-sm text-gray-800" style={{ fontFamily: "cursive" }}>
               {guest.full_name}
             </p>
           </Card>

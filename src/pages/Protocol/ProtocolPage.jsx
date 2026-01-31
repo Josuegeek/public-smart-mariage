@@ -323,7 +323,7 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
         )}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-100 mb-2">
               Protocole - {event.title}
             </h1>
             <p className="text-gray-600">
@@ -410,8 +410,8 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
           <Card>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Tables totales</p>
-                <p className="text-2xl font-bold text-gray-900">{statistics.totalTables}</p>
+                <p className="text-sm text-gray-500">Tables totales</p>
+                <p className="text-2xl font-bold text-gray-200">{statistics.totalTables}</p>
               </div>
               <FaTable className="text-3xl text-primary-600 opacity-50" />
             </div>
@@ -419,8 +419,8 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
           <Card>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Invités totaux</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-gray-500">Invités totaux</p>
+                <p className="text-2xl font-bold text-gray-100">
                   {tables.reduce((sum, table) => sum + (table.guests?.length || 0), 0)}
                 </p>
               </div>
@@ -430,7 +430,7 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
           <Card>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Services buffet</p>
+                <p className="text-sm text-gray-500">Services buffet</p>
                 <p className="text-2xl font-bold text-amber-600">
                   {Object.values(categoryTimes).reduce((sum, tableTimes) => {
                     return sum + Object.values(tableTimes).reduce((tableSum, times) => tableSum + times, 0)
@@ -443,7 +443,7 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
           <Card>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Tables servies</p>
+                <p className="text-sm text-gray-500">Tables servies</p>
                 <p className="text-2xl font-bold text-green-600">
                   {statistics.tablesServed}/{statistics.totalTables}
                 </p>
@@ -743,70 +743,70 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
                     <div className="space-y-8">
                       {/* Statistiques générales */}
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <Card>
+                        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-sm text-gray-600">Invités totaux</p>
-                              <p className="text-2xl font-bold text-gray-900">{globalStats.totalGuests}</p>
+                              <p className="text-sm text-gray-300">Invités totaux</p>
+                              <p className="text-2xl font-bold text-white">{globalStats.totalGuests}</p>
                             </div>
-                            <FaUsers className="text-3xl text-primary-600 opacity-50" />
+                            <FaUsers className="text-3xl text-purple-400 opacity-50" />
                           </div>
                         </Card>
-                        <Card>
+                        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-sm text-gray-600">Services totaux</p>
-                              <p className="text-2xl font-bold text-amber-600">{globalStats.totalServices}</p>
+                              <p className="text-sm text-gray-300">Services totaux</p>
+                              <p className="text-2xl font-bold text-amber-400">{globalStats.totalServices}</p>
                             </div>
-                            <FaUtensils className="text-3xl text-amber-600 opacity-50" />
+                            <FaUtensils className="text-3xl text-amber-400 opacity-50" />
                           </div>
                         </Card>
-                        <Card>
+                        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-sm text-gray-600">Choix boissons</p>
-                              <p className="text-2xl font-bold text-blue-600">{globalStats.totalBoissonChoices}</p>
+                              <p className="text-sm text-gray-300">Choix boissons</p>
+                              <p className="text-2xl font-bold text-blue-400">{globalStats.totalBoissonChoices}</p>
                             </div>
-                            <FaWineBottle className="text-3xl text-blue-600 opacity-50" />
+                            <FaWineBottle className="text-3xl text-blue-400 opacity-50" />
                           </div>
                         </Card>
-                        <Card>
+                        <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-sm text-gray-600">Choix buffet</p>
-                              <p className="text-2xl font-bold text-amber-600">{globalStats.totalBuffetChoices}</p>
+                              <p className="text-sm text-gray-300">Choix buffet</p>
+                              <p className="text-2xl font-bold text-amber-400">{globalStats.totalBuffetChoices}</p>
                             </div>
-                            <FaMeal className="text-3xl text-amber-600 opacity-50" />
+                            <FaMeal className="text-3xl text-amber-400 opacity-50" />
                           </div>
                         </Card>
                       </div>
 
                       {/* Distribution par catégorie */}
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Distribution des Services</h3>
+                        <h3 className="text-lg font-semibold text-white mb-4">Distribution des Services</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <Card>
+                          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                             <div className="p-4">
                               <div className="flex items-center gap-3 mb-3">
-                                <FaWineBottle className="text-blue-600 text-xl" />
-                                <h4 className="font-semibold text-gray-900">Boissons</h4>
+                                <FaWineBottle className="text-blue-400 text-xl" />
+                                <h4 className="font-semibold text-white">Boissons</h4>
                               </div>
                               <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm text-gray-600">Total choisi:</span>
-                                  <span className="font-medium text-gray-900">{globalStats.totalBoissonChoices}</span>
+                                  <span className="text-sm text-gray-400">Total choisi:</span>
+                                  <span className="font-medium text-white">{globalStats.totalBoissonChoices}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm text-gray-600">Total servi:</span>
-                                  <span className="font-medium text-blue-600">{globalStats.totalBoissonServed}</span>
+                                  <span className="text-sm text-gray-400">Total servi:</span>
+                                  <span className="font-medium text-blue-400">{globalStats.totalBoissonServed}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm text-gray-600">Taux de service:</span>
-                                  <span className="font-medium text-green-600">{globalStats.categoryDistribution.boisson.percentage}%</span>
+                                  <span className="text-sm text-gray-400">Taux de service:</span>
+                                  <span className="font-medium text-green-400">{globalStats.categoryDistribution.boisson.percentage}%</span>
                                 </div>
-                                <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                <div className="w-full bg-gray-700 rounded-full h-2 mt-2">
                                   <div 
-                                    className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                                    className="bg-blue-400 h-2 rounded-full transition-all duration-300"
                                     style={{ width: `${globalStats.categoryDistribution.boisson.percentage}%` }}
                                   />
                                 </div>
@@ -814,28 +814,28 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
                             </div>
                           </Card>
 
-                          <Card>
+                          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                             <div className="p-4">
                               <div className="flex items-center gap-3 mb-3">
-                                <FaMeal className="text-amber-600 text-xl" />
-                                <h4 className="font-semibold text-gray-900">Buffet</h4>
+                                <FaMeal className="text-amber-400 text-xl" />
+                                <h4 className="font-semibold text-white">Buffet</h4>
                               </div>
                               <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm text-gray-600">Total choisi:</span>
-                                  <span className="font-medium text-gray-900">{globalStats.totalBuffetChoices}</span>
+                                  <span className="text-sm text-gray-400">Total choisi:</span>
+                                  <span className="font-medium text-white">{globalStats.totalBuffetChoices}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm text-gray-600">Total servi:</span>
-                                  <span className="font-medium text-amber-600">{globalStats.totalBuffetServed}</span>
+                                  <span className="text-sm text-gray-400">Total servi:</span>
+                                  <span className="font-medium text-amber-400">{globalStats.totalBuffetServed}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm text-gray-600">Taux de service:</span>
-                                  <span className="font-medium text-green-600">{globalStats.categoryDistribution.buffet.percentage}%</span>
+                                  <span className="text-sm text-gray-400">Taux de service:</span>
+                                  <span className="font-medium text-green-400">{globalStats.categoryDistribution.buffet.percentage}%</span>
                                 </div>
-                                <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                <div className="w-full bg-gray-700 rounded-full h-2 mt-2">
                                   <div 
-                                    className="bg-amber-600 h-2 rounded-full transition-all duration-300"
+                                    className="bg-amber-400 h-2 rounded-full transition-all duration-300"
                                     style={{ width: `${globalStats.categoryDistribution.buffet.percentage}%` }}
                                   />
                                 </div>
@@ -847,18 +847,18 @@ function ProtocolPage({ eventId: propEventId, member: propMember }) {
 
                       {/* Services par table */}
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">Services par Table</h3>
+                        <h3 className="text-lg font-semibold text-white mb-4">Services par Table</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                           {Object.entries(globalStats.tablesByService).map(([tableName, serviceCount]) => (
-                            <Card key={tableName}>
+                            <Card key={tableName} className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50">
                               <div className="p-4">
                                 <div className="flex items-center justify-between">
                                   <div>
-                                    <h4 className="font-semibold text-gray-900">{tableName}</h4>
-                                    <p className="text-sm text-gray-600">Services</p>
+                                    <h4 className="font-semibold text-white">{tableName}</h4>
+                                    <p className="text-sm text-gray-400">Services</p>
                                   </div>
                                   <div className="text-right">
-                                    <p className="text-2xl font-bold text-primary-600">{serviceCount}</p>
+                                    <p className="text-2xl font-bold text-purple-400">{serviceCount}</p>
                                     <p className="text-xs text-gray-500">fois</p>
                                   </div>
                                 </div>

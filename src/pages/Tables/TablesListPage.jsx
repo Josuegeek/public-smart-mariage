@@ -129,7 +129,7 @@ function TablesListPage() {
 
         {/* Statistiques */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-purple-900/50 rounded-lg">
                 <FaTable className="text-purple-400 text-xl" />
@@ -140,7 +140,7 @@ function TablesListPage() {
               </div>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-900/50 rounded-lg">
                 <FaUsers className="text-blue-400 text-xl" />
@@ -153,7 +153,7 @@ function TablesListPage() {
               </div>
             </div>
           </Card>
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-green-900/50 rounded-lg">
                 <FaTable className="text-green-400 text-xl" />
@@ -170,7 +170,7 @@ function TablesListPage() {
 
         {/* Liste des tables */}
         {tables.length === 0 ? (
-          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 shadow-xl shadow-purple-500/25">
+          <Card className="bg-gray-800/80 backdrop-blur-md border border-gray-700/50 ">
             <div className="text-center py-12">
               <FaTable className="text-6xl text-gray-500 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-white mb-2">
